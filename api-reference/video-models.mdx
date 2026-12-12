@@ -38,10 +38,14 @@ Model suffixes are not a reliable way to select the input mode. `Grok Imagine 1.
 
 | Model | Input | Duration (seconds) | Resolution | Aspect ratio |
 | --- | --- | --- | --- | --- |
+| `Gemini Omni Flash 1.2` | Text | 3–15 (whole seconds) | `360p`, `720p`, `1080p`, `4k` | `16:9`, `9:16` |
+| `Gemini Omni Flash 1.2 Reference` | Reference images or video | 3–15 (whole seconds) | `360p`, `720p`, `1080p`, `4k` | From input |
 | `Gemini Omni Flash` | Text | 4–10 (whole seconds) | Provider-specific | `16:9`, `9:16` |
 | `Gemini Omni Flash Reference` | Reference images or video | Provider-specific | Provider-specific | From input |
 | `Gemini Omni Flash 1.1` | Text | 3–10 (whole seconds) | `360p`, `720p`, `1080p`, `4k` | `16:9`, `9:16` |
 | `Gemini Omni Flash 1.1 Reference` | Reference images or video | 3–10 (whole seconds) | `360p`, `720p`, `1080p`, `4k` | From input |
+| `Gemini Omni Flash 1.2 Image` | First image | 3–15 (whole seconds) | `360p`, `720p`, `1080p`, `4k` | From input |
+| `Gemini Omni Flash 1.2 First-Last Frame` | First image + optional last image | 3–10 (whole seconds) | `360p`, `720p`, `1080p`, `4k` | From input |
 | `Gemini Omni Flash Image` | First image | 4–10 (whole seconds) | Provider-specific | From input |
 | `Gemini Omni Flash 1.1 Image` | First image | 3–10 (whole seconds) | `360p`, `720p`, `1080p`, `4k` | From input |
 | `Gemini Omni Flash 1.1 First-Last Frame` | First image + optional last image | 3–10 (whole seconds) | `360p`, `720p`, `1080p`, `4k` | From input |
@@ -77,6 +81,8 @@ Model suffixes are not a reliable way to select the input mode. `Grok Imagine 1.
 | `Seedance 2.5 Turbo` | Text | 4, 5, 6, 8, 10, 12, 15, 20, 25, 30 | `720p`, `1080p` | `16:9`, `9:16`, `1:1`, `4:3`, `3:4`, `21:9` |
 | `Seedance 2.5 Turbo Reference` | Reference images or video | 4, 5, 6, 8, 10, 12, 15, 20, 25, 30 | `720p`, `1080p` | `16:9`, `9:16`, `1:1`, `4:3`, `3:4`, `21:9` |
 | `Seedance 2.5 Reference` | Reference images or video | 4, 5, 6, 8, 10, 12, 15, 20, 25, 30 | `480p`, `720p` | `16:9`, `9:16`, `1:1`, `4:3`, `3:4`, `21:9` |
+| `Seedance 2.5 Flash` | Text | 4, 5, 6, 8, 10, 12, 15, 20, 25, 30 | `480p`, `720p` | `16:9`, `9:16`, `1:1`, `4:3`, `3:4`, `21:9` |
+| `Seedance 2.5 Flash Reference` | Reference images or video | 4, 5, 6, 8, 10, 12, 15, 20, 25, 30 | `480p`, `720p` | `16:9`, `9:16`, `1:1`, `4:3`, `3:4`, `21:9` |
 | `Seedance 2.0 Turbo` | Text | 4–15 (whole seconds) | `720p`, `1080p` | `16:9`, `9:16`, `1:1`, `4:3`, `3:4`, `21:9` |
 | `Seedance 2.0` | Text | 4–15 (whole seconds) | `480p`, `720p`, `1080p`, `4k` | `16:9`, `9:16`, `1:1`, `4:3`, `3:4`, `21:9` |
 | `Seedance 2.0 Mini` | Text | 4–15 (whole seconds) | `480p`, `720p`, `1080p`, `4k` | `16:9`, `9:16`, `1:1`, `4:3`, `3:4`, `21:9` |
@@ -87,6 +93,7 @@ Model suffixes are not a reliable way to select the input mode. `Grok Imagine 1.
 | `Seedance 2.0 Fast Image` | First image + optional last image | 4–15 (whole seconds) | `480p`, `720p`, `1080p`, `4k` | `16:9`, `9:16`, `1:1`, `4:3`, `3:4`, `21:9` |
 | `Seedance 2.5 Turbo Image` | First image + optional last image | 4, 5, 6, 8, 10, 12, 15, 20, 25, 30 | `720p`, `1080p` | `16:9` |
 | `Seedance 2.5 Image` | First image + optional last image | 4, 5, 6, 8, 10, 12, 15, 20, 25, 30 | `480p`, `720p` | `16:9` |
+| `Seedance 2.5 Flash Image` | First image + optional last image | 4, 5, 6, 8, 10, 12, 15, 20, 25, 30 | `480p`, `720p` | `16:9` |
 | `Seedance 2.0 Turbo Image` | First image + optional last image | 4–15 (whole seconds) | `720p`, `1080p` | `16:9`, `9:16`, `1:1`, `4:3`, `3:4`, `21:9` |
 | `Seedance 2.0 Mini Image` | First image + optional last image | 4–15 (whole seconds) | `480p`, `720p`, `1080p`, `4k` | `16:9`, `9:16`, `1:1`, `4:3`, `3:4`, `21:9` |
 | `Seedance 1.5 Pro` | Text | 4–12 (whole seconds) | `480p`, `720p`, `1080p` | `16:9`, `4:3`, `1:1`, `3:4`, `9:16`, `21:9` |
@@ -100,7 +107,10 @@ Model suffixes are not a reliable way to select the input mode. `Grok Imagine 1.
 | Model | Input | Duration (seconds) | Resolution | Aspect ratio |
 | --- | --- | --- | --- | --- |
 | `FLUX 3` | Text | 5, 6, 8, 10, 12, 15, 20 | `720p`, `1080p` | `16:9`, `9:16`, `1:1`, `4:3`, `3:4`, `21:9` |
+| `FLUX 3 Max` | Text | 5, 6, 8, 10, 12, 15, 20 | `720p`, `1080p` | `16:9`, `9:16`, `1:1`, `4:3`, `3:4`, `21:9` |
+| `FLUX 3 Max Keyframes` | Reference images | 5, 6, 8, 10, 12, 15, 20 | `720p`, `1080p` | `16:9`, `9:16`, `1:1`, `4:3`, `3:4`, `21:9` |
 | `FLUX 3 Image` | First image + optional last image | 5, 6, 8, 10, 12, 15, 20 | `720p`, `1080p` | `16:9`, `9:16`, `1:1`, `4:3`, `3:4`, `21:9` |
+| `FLUX 3 Max Image` | First image + optional last image | 5, 6, 8, 10, 12, 15, 20 | `720p`, `1080p` | `16:9`, `9:16`, `1:1`, `4:3`, `3:4`, `21:9` |
 
 ### WAN
 
@@ -108,7 +118,10 @@ Model suffixes are not a reliable way to select the input mode. `Grok Imagine 1.
 | --- | --- | --- | --- | --- |
 | `WAN 3.0` | Text | 5, 8, 10, 12, 15, 20, 25, 30 | `480p`, `720p`, `1080p` | `16:9`, `9:16`, `1:1`, `4:3`, `3:4` |
 | `WAN 3.0 Reference` | Reference images | 5, 8, 10, 12, 15, 20, 25, 30 | `480p`, `720p`, `1080p` | `16:9`, `9:16`, `1:1`, `4:3`, `3:4` |
+| `WAN 3.0 Prime` | Text | 5, 8, 10, 12, 15, 20, 25, 30 | `480p`, `720p`, `1080p` | `16:9`, `9:16`, `1:1`, `4:3`, `3:4` |
+| `WAN 3.0 Prime Reference` | Reference images | 5, 8, 10, 12, 15, 20, 25, 30 | `480p`, `720p`, `1080p` | `16:9`, `9:16`, `1:1`, `4:3`, `3:4` |
 | `WAN 3.0 Image` | First image + optional last image | 5, 8, 10, 12, 15, 20, 25, 30 | `480p`, `720p`, `1080p` | `16:9`, `9:16`, `1:1`, `4:3`, `3:4` |
+| `WAN 3.0 Prime Image` | First image + optional last image | 5, 8, 10, 12, 15, 20, 25, 30 | `480p`, `720p`, `1080p` | `16:9`, `9:16`, `1:1`, `4:3`, `3:4` |
 | `Wan 2.5` | Text | Provider-specific | Provider-specific | `16:9`, `9:16`, `1:1` |
 | `Wan v2.2 Turbo` | Text | Provider-specific | Provider-specific | `16:9`, `9:16` |
 | `Wan v2.2` | Text | Provider-specific | Provider-specific | `16:9`, `9:16` |
@@ -120,7 +133,11 @@ Model suffixes are not a reliable way to select the input mode. `Grok Imagine 1.
 
 | Model | Input | Duration (seconds) | Resolution | Aspect ratio |
 | --- | --- | --- | --- | --- |
+| `Kling 4.0` | Text | 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20, 25, 30 | `720p`, `1080p` | `16:9`, `9:16`, `1:1`, `21:9` |
+| `Kling 4.0 Reference` | Reference images or video | 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20, 25, 30 | `720p`, `1080p` | `16:9`, `9:16`, `1:1`, `21:9` |
+| `Kling 4.0 Keyframes` | Reference images | 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20, 25, 30 | `720p`, `1080p` | `16:9` |
 | `Kling 2.6 Pro` | Text | 5, 10 | Provider-specific | `16:9`, `9:16`, `1:1` |
+| `Kling 4.0 Image` | First image + optional last image | 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20, 25, 30 | `720p`, `1080p` | `16:9` |
 | `Kling 2.6 Pro Image` | First image + optional last image | 5, 10 | Provider-specific | `16:9`, `9:16`, `1:1` |
 | `Kling 3.0 Pro` | Text | 3–15 (whole seconds) | Provider-specific | `16:9`, `9:16`, `1:1` |
 | `Kling 3.0 Pro Image` | First image + optional last image | 3–15 (whole seconds) | Provider-specific | `16:9`, `9:16`, `1:1` |
@@ -144,6 +161,35 @@ Model suffixes are not a reliable way to select the input mode. `Grok Imagine 1.
 | `Happy Horse` | Text | 3–15 (whole seconds) | `720p`, `1080p` | `16:9`, `9:16`, `1:1`, `4:3`, `3:4` |
 | `Happy Horse Image` | First image | 3–15 (whole seconds) | `720p`, `1080p` | From input |
 | `Happy Horse Reference` | Reference images | 3–15 (whole seconds) | `720p`, `1080p` | `16:9`, `9:16`, `1:1`, `4:3`, `3:4` |
+| `HappyWan` | Text | 5, 8, 10, 12, 15, 20, 25, 30, 35, 40, 45 | `480p`, `720p`, `1080p` | `16:9`, `9:16`, `1:1`, `4:3`, `3:4`, `21:9` |
+| `HappyWan Reference` | Reference images or video | 5, 8, 10, 12, 15, 20, 25, 30, 35, 40, 45 | `480p`, `720p`, `1080p` | `16:9`, `9:16`, `1:1`, `4:3`, `3:4`, `21:9` |
+| `HappyWan Image` | First image + optional last image | 5, 8, 10, 12, 15, 20, 25, 30, 35, 40, 45 | `480p`, `720p`, `1080p` | From input |
+| `HappyWan Prime` | Text | 5, 8, 10, 12, 15, 20, 25, 30, 35, 40, 45 | `480p`, `720p`, `1080p` | `16:9`, `9:16`, `1:1`, `4:3`, `3:4`, `21:9` |
+| `HappyWan Prime Reference` | Reference images or video | 5, 8, 10, 12, 15, 20, 25, 30, 35, 40, 45 | `480p`, `720p`, `1080p` | `16:9`, `9:16`, `1:1`, `4:3`, `3:4`, `21:9` |
+| `HappyWan Prime Image` | First image + optional last image | 5, 8, 10, 12, 15, 20, 25, 30, 35, 40, 45 | `480p`, `720p`, `1080p` | From input |
+
+### HeyGen
+
+| Model | Input | Duration (seconds) | Resolution | Aspect ratio |
+| --- | --- | --- | --- | --- |
+| `HeyGen Video 1.0` | Text | 5–15 (whole seconds) | `480p`, `768p` | `16:9`, `9:16`, `1:1`, `4:3`, `3:4`, `21:9` |
+| `HeyGen Video 1.0 Reference` | Reference images or video | 5–15 (whole seconds) | `480p`, `768p`, `1080p`, `2k` | `16:9`, `9:16` |
+| `HeyGen Video 1.0 Image` | First image | 5–15 (whole seconds) | `480p`, `768p`, `1080p`, `2k` | `16:9` |
+
+### P-Video-2-Pro
+
+| Model | Input | Duration (seconds) | Resolution | Aspect ratio |
+| --- | --- | --- | --- | --- |
+| `P-Video-2-Pro` | Text | 5–15 (whole seconds) | `480p`, `768p` | `16:9`, `9:16`, `1:1`, `4:3`, `3:4`, `3:2`, `2:3` |
+| `P-Video-2-Pro Image` | First image + optional last image | 5–15 (whole seconds) | `480p`, `768p` | `16:9` |
+
+### MAGI-2
+
+| Model | Input | Duration (seconds) | Resolution | Aspect ratio |
+| --- | --- | --- | --- | --- |
+| `MAGI-2` | Text | 4, 5, 6, 8, 10, 12, 15, 20, 25, 30 | `1080p` | `16:9`, `9:16`, `1:1`, `4:3`, `3:4`, `21:9` |
+| `MAGI-2 Image` | First image + optional last image | 4, 5, 6, 8, 10, 12, 15, 20, 25, 30 | `1080p` | `16:9` |
+| `MAGI-2 Reference` | Reference images | 4, 5, 6, 8, 10, 12, 15, 20, 25, 30 | `1080p` | `16:9`, `9:16`, `1:1`, `4:3`, `3:4`, `21:9` |
 
 ### LTX-2
 
@@ -184,6 +230,7 @@ Do not combine `referenceVideos` with `image` or `tailImage`. Audio references r
 | Model | Reference images (max) | Reference video | Reference audio |
 | --- | --- | --- | --- |
 | `Veo 3.1 Fast` | 3 | — | — |
+| `Gemini Omni Flash 1.2 Reference` | 6 | 1 max; 4–15s each; 15s total; 20 MiB each | — |
 | `Gemini Omni Flash Reference` | 5 | 1 max; 4–20s each; 20s total; 20 MiB each | — |
 | `Gemini Omni Flash 1.1 Reference` | 5 | 1 max; 4–10s each; 10s total; 20 MiB each | — |
 | `MiniMax H3 Max Reference` | 9 | 3 max; 2–15s each; 15s total; 20 MiB each | 3 max; 2–15s each; 15s total |
@@ -191,13 +238,22 @@ Do not combine `referenceVideos` with `image` or `tailImage`. Audio references r
 | `Grok Imagine 1.5 Reference` | 7 | — | — |
 | `Seedance 2.5 Turbo Reference` | 30 | 3 max; 2–30s each; 30s total; 50 MiB each | 10 max; 2–30s each; 30s total; 15 MiB each; wav/mp3 |
 | `Seedance 2.5 Reference` | 30 | 3 max; 2–30s each; 30s total; 50 MiB each | 10 max; 2–30s each; 30s total; 15 MiB each; wav/mp3 |
-| `WAN 3.0 Reference` | 9 | — | 3 max; 2–30s each; 30s total; 15 MiB each; wav/mp3 |
+| `Seedance 2.5 Flash Reference` | 10 | 3 max; 2–30s each; 30s total; 50 MiB each | 5 max; 2–30s each; 30s total; 15 MiB each; wav/mp3 |
+| `FLUX 3 Max Keyframes` | 10 | — | — |
+| `WAN 3.0 Reference` | 9 | — | 3 max; 2–15s each; 15s total; 15 MiB each; wav/mp3 |
+| `WAN 3.0 Prime Reference` | 9 | — | 3 max; 2–15s each; 15s total; 15 MiB each; wav/mp3 |
+| `Kling 4.0 Reference` | 10 | 5 max; 3–30s each; 30s total; 50 MiB each | — |
+| `Kling 4.0 Keyframes` | 10 | — | — |
 | `Seedance 2.0 Reference` | 9 | 3 max; 2–15s each; 15s total; 30 MiB each | 3 max; 15s total |
 | `Seedance 2.0 Fast Reference` | 9 | 3 max; 2–15s each; 15s total; 30 MiB each | 3 max; 15s total |
 | `MiniMax H3 Reference` | 9 | 3 max; 2–15s each; 15s total; 20 MiB each | 3 max; 2–15s each; 15s total; 15 MiB each; wav/mp3 |
 | `Seedance 2.0 Mini Reference` | 9 | 3 max; 2–15s each; 15s total; 30 MiB each | 3 max; 15s total |
 | `Veo 3.1 Fast Image` | 3 | — | — |
 | `Happy Horse Reference` | 9 | — | — |
+| `HeyGen Video 1.0 Reference` | 9 | 3 max; 2–5s each; 15s total; 32 MiB each | 3 max; 2–15s each; 15s total; 32 MiB each |
+| `MAGI-2 Reference` | 10 | — | 5 max; 2–30s each; 30s total; 15 MiB each; wav/mp3 |
+| `HappyWan Reference` | 10 | 3 max; 2–30s each; 30s total; 50 MiB each | 3 max; 2–45s each; 45s total; 15 MiB each; wav/mp3 |
+| `HappyWan Prime Reference` | 10 | 3 max; 2–30s each; 30s total; 50 MiB each | 3 max; 2–45s each; 45s total; 15 MiB each; wav/mp3 |
 | `Kling O3 Reference` | 4 | — | — |
 | `Kling O1 Reference` | 4 | — | — |
 | `Veo 3.1` | 3 | — | — |
