@@ -1,0 +1,21 @@
+---
+title: 'Get Sound Effect'
+openapi: 'GET /api/generate-sound'
+---
+
+Call this when [Generate Sound Effect](/api-reference/endpoint/generate-sound) answers with status `202`. Pass the `id` it returned and use the same account's API key.
+
+```bash
+curl --fail-with-body 'https://easy-peasy.ai/api/generate-sound?id=48214' \
+  -H 'x-api-key: YOUR_API_KEY'
+```
+
+| `status` | What it means |
+| --- | --- |
+| `processing` | The sound is still being made. Check again in 5 seconds. |
+| `completed` | The file is at `url`, and `seconds` is its actual length. |
+| `failed` | The sound couldn't be made. `error_message` says why, and `consumed_characters` is `0`. |
+
+Every sound ends as `completed` or `failed`: one that's still `processing` after six minutes was interrupted, and the next check marks it `failed`.
+
+See the [polling example](/api-reference/endpoint/generate-sound#wait-for-a-longer-sound).

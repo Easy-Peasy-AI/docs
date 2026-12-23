@@ -101,10 +101,15 @@ function pollingCode(file, name) {
   assert(block, `Missing polling example: ${name}`);
   return block[1];
 }
+// Each sample's page and function, and the most checks it makes before its deadline.
+const polls = {
+  video: { file: 'generate-video', name: 'waitForVideo', maxCalls: 41 },
+  audio: { file: 'create-transcription', name: 'waitForTranscription', maxCalls: 41 },
+  sound: { file: 'generate-sound', name: 'waitForSound', maxCalls: 85 },
+};
 let pollingCases = 0;
 async function runPoll(kind, responses, expected, errorPattern) {
-  const name = kind === 'video' ? 'waitForVideo' : 'waitForTranscription';
-  const file = kind === 'video' ? 'generate-video' : 'create-transcription';
+  const { file, name, maxCalls } = polls[kind];
   let now = 0;
   let calls = 0;
   const context = {
@@ -115,9 +120,10 @@ async function runPoll(kind, responses, expected, errorPattern) {
     fetch: async (url, init) => {
       assert(init.headers['x-api-key'] === 'test-key');
       if (kind === 'video') assert(url.endsWith('video_id=123'));
+      else if (kind === 'sound') assert(url.endsWith('/api/generate-sound?id=123'));
       else assert(JSON.parse(init.body).audio_id === '123');
       const result = responses[Math.min(calls++, responses.length - 1)];
-      assert(calls <= 41, 'Polling did not stop at the deadline');
+      assert(calls <= maxCalls, 'Polling did not stop at the deadline');
       if (result.networkError) throw new Error('Network error');
       return { ok: (result.status || 200) < 400, status: result.status || 200,
         json: async () => { if (result.invalidJSON) throw new Error('Invalid JSON'); return result.body; } };
@@ -164,7 +170,14 @@ async function main() {
   await runPoll('audio', [{ body: { uuid: '123', transcription_status: 'unknown' } }], null, /Unknown/);
   await runPoll('audio', [{ body: { uuid: '123', transcription_status: 'processing' } }], null, /Timed out/);
   await runPoll('audio', [{ invalidJSON: true }], null, /Unexpected/);
-  for (const kind of ['video', 'audio']) {
+  const making = { id: 123, status: 'processing', url: null };
+  const sound = { id: 123, status: 'completed', url: 'https://example.com/sound.wav' };
+  await runPoll('sound', [{ body: making }, { body: sound }], sound);
+  await runPoll('sound', [{ body: { ...making, status: 'failed', error_message: 'Too long' } }], null, /failed: Too long/);
+  await runPoll('sound', [{ body: { ...making, status: 'completed' } }], null, /Unexpected/);
+  await runPoll('sound', [{ body: making }], null, /Timed out/);
+  await runPoll('sound', [{ invalidJSON: true }], null, /Unexpected/);
+  for (const kind of Object.keys(polls)) {
     for (const status of [401, 404, 500]) await runPoll(kind, [{ status, body: { error: 'Unavailable' } }], null, new RegExp(`HTTP ${status}`));
     await runPoll(kind, [{ networkError: true }], null, /Network error/);
   }
