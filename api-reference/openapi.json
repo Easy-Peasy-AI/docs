@@ -1558,7 +1558,7 @@
       "post": {
         "summary": "Generate Talking Video",
         "operationId": "generateTalkingVideo",
-        "description": "Generate a talking video by animating a face image or video with speech. Provide either text + voice to generate audio, or supply your own audio file.\n\n**Input combinations:**\n- **Image + text + voice** — Generates speech from text using the specified voice, then animates the face in the image\n- **Image + audio** — Uses the provided audio to animate the face in the image\n- **Video + text + voice** — Generates speech from text, then lip-syncs the video\n- **Video + audio** — Lip-syncs the video with the provided audio\n\n**Models:**\n- `premium` — High-quality avatar generation (VEED Fabric). Supports 480p and 720p.\n- `standard` — Faster generation (WaveSpeed InfiniteTalk). Supports 480p and 720p.\n\nVideo generation is asynchronous. Use the [Get Video](/api-reference/endpoint/get-video) endpoint to poll for results.\n\n**Note:** Requires a paid plan. Image must be at least 512x512 pixels. Audio/video max 5 minutes.",
+        "description": "Generate a talking video by animating a face image or video with speech. Provide either text + voice to generate audio, or supply your own audio file.\n\n**Input combinations:**\n- **Image + text + voice** — Generates speech from text using the specified voice, then animates the face in the image\n- **Image + audio** — Uses the provided audio to animate the face in the image\n- **Video + text + voice** — Generates speech from text, then lip-syncs the video\n- **Video + audio** — Lip-syncs the video with the provided audio\n\n**Models:**\n- `premium` — The highest quality lip-sync, for finished videos. Makes 480p or 720p from an image, and keeps the resolution of a video.\n- `standard` — The lower-cost option, for drafts and longer videos. Makes 480p or 720p from an image or a video.\n\nVideo generation is asynchronous. Use the [Get Video](/api-reference/endpoint/get-video) endpoint to poll for results.\n\n**Note:** Requires a paid plan. Image must be at least 512x512 pixels. Audio/video max 5 minutes.",
         "requestBody": {
           "required": true,
           "content": {
@@ -3772,7 +3772,7 @@
               "standard"
             ],
             "default": "premium",
-            "description": "Avatar generation model. `premium` uses VEED Fabric (higher quality), `standard` uses WaveSpeed InfiniteTalk (faster). Only applies to image input."
+            "description": "Avatar model. `premium` has the highest quality lip-sync, for finished videos. `standard` is the lower-cost option, for drafts and longer videos. Both make 480p or 720p, except that `premium` keeps the resolution of a `video` and ignores `resolution`."
           },
           "resolution": {
             "type": "string",
