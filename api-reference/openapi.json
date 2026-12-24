@@ -1661,7 +1661,7 @@
       "post": {
         "summary": "Generate Sound Effect",
         "operationId": "generateSoundEffect",
-        "description": "Generate AI sound effects from a text description using ElevenLabs. Returns the audio URL immediately (synchronous).\n\nUsage is counted against your plan's character limit.",
+        "description": "Make a sound effect or background ambience from a text description. It makes sounds only, never speech or music.\n\nThe request waits for the sound and returns it with status `200`. A sound that is not ready after 90 seconds is answered with status `202` and keeps being made: poll Get Sound Effect with the returned `id`. Give your HTTP client a timeout of at least 100 seconds.\n\nEach sound uses 1,000 text-to-speech characters, whatever its length. A sound that fails uses none. You can make one sound at a time.",
         "requestBody": {
           "required": true,
           "content": {
@@ -1678,11 +1678,11 @@
                   }
                 },
                 "ambient": {
-                  "summary": "Ambient sound",
+                  "summary": "Long ambience as MP3",
                   "value": {
-                    "prompt": "Rain falling on a tin roof with distant thunder",
-                    "duration": 10,
-                    "prompt_influence": 0.5
+                    "prompt": "Rain falling on a tin roof, a distant roll of thunder, then the rain slowly easing off",
+                    "duration": 30,
+                    "output_format": "mp3"
                   }
                 }
               }
@@ -1691,36 +1691,68 @@
         },
         "responses": {
           "200": {
-            "description": "Sound effect generated successfully",
+            "description": "The finished sound.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/GenerateSoundResponse"
                 },
                 "example": {
-                  "url": "https://media.easy-peasy.ai/tts/user-id/abc123.mp3",
+                  "id": 48213,
+                  "uuid": "3f6c1c1e-7d3b-4f0a-9a55-2f1f5b0c8e21",
+                  "url": "https://media.easy-peasy.ai/tts/user-id/abc123.wav",
                   "text": "A door creaking open slowly in a haunted house",
+                  "title": "A door creaking open slowly in a haunted house",
                   "seconds": 3,
-                  "status": "completed"
+                  "status": "completed",
+                  "created_at": "2026-12-23T09:30:00.000+00:00",
+                  "type": "sound_effect",
+                  "model": "bytedance/seed-audio-1.0",
+                  "consumed_characters": 1000,
+                  "duration_is_approximate": true
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "The sound is still being made after 90 seconds. Poll Get Sound Effect with this `id` until `status` is `completed` or `failed`. Do not send the request again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenerateSoundResponse"
+                },
+                "example": {
+                  "id": 48214,
+                  "uuid": "b0a4e6d2-5c1f-4d7e-8b36-6e9f0c2d7a18",
+                  "url": null,
+                  "text": "Rain falling on a tin roof, a distant roll of thunder, then the rain slowly easing off",
+                  "title": "Rain falling on a tin roof, a distant roll of",
+                  "seconds": 0,
+                  "status": "processing",
+                  "created_at": "2026-12-23T09:42:00.000+00:00",
+                  "type": "sound_effect",
+                  "model": "bytedance/seed-audio-1.0",
+                  "consumed_characters": 1000,
+                  "duration_is_approximate": true
                 }
               }
             }
           },
           "400": {
-            "description": "Bad request — missing prompt or plan limit reached",
+            "description": "Invalid input, such as an empty or too long `prompt`, a `duration` outside 1 to 30 seconds, or an `output_format` other than `wav` or `mp3`. The message says what to change.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
                 },
                 "example": {
-                  "error": "Missing parameter prompt"
+                  "error": "Target duration must be between 1 and 30 seconds."
                 }
               }
             }
           },
           "401": {
-            "description": "Unauthorized",
+            "description": "Invalid or missing API key.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1728,6 +1760,263 @@
                 },
                 "example": {
                   "error": "Invalid API key"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Fewer than 1,000 text-to-speech characters are left on your plan this month. The Free plan does not include enough for a sound.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "code"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "What went wrong."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "AUDIO_ALLOWANCE_EXCEEDED"
+                      ],
+                      "description": "Always `AUDIO_ALLOWANCE_EXCEEDED`."
+                    }
+                  }
+                },
+                "example": {
+                  "code": "AUDIO_ALLOWANCE_EXCEEDED",
+                  "error": "This generation requires 1000 available audio characters. Please upgrade your plan or wait for your allowance to renew."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account is blocked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Your account is blocked. Please contact support."
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Another sound on this account is still being made, through the API or in the app. Wait for it to finish, then send the request again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "A sound effect is already being generated. Please wait for it to finish."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The sound could not be made or saved. No characters were used. Try again later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Could not create your sound effect. Please try again later."
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The AI could not make this sound. No characters were used. If the message asks for a different description, change it; otherwise try again later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "The audio provider could not generate this sound. Try a different description."
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Sound generation is temporarily unavailable. No characters were used. Try again later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Sound generation is temporarily unavailable."
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "The sound took too long to make. No characters were used. Try again later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Sound generation took too long. Please try again later."
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "Get Sound Effect",
+        "operationId": "getSoundEffect",
+        "description": "Check a sound effect by its `id`, with the API key of the account that made it. Use it when Generate Sound Effect answers with status `202`: poll every 5 seconds until `status` is `completed` or `failed`.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The `id` from the Generate Sound Effect response.",
+            "example": 48214
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The sound effect as it is now. A sound that failed is also answered with `200`, so check `status`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenerateSoundResponse"
+                },
+                "examples": {
+                  "processing": {
+                    "summary": "Still being made",
+                    "value": {
+                      "id": 48214,
+                      "uuid": "b0a4e6d2-5c1f-4d7e-8b36-6e9f0c2d7a18",
+                      "url": null,
+                      "text": "Rain falling on a tin roof, a distant roll of thunder, then the rain slowly easing off",
+                      "title": "Rain falling on a tin roof, a distant roll of",
+                      "seconds": 0,
+                      "status": "processing",
+                      "created_at": "2026-12-23T09:42:00.000+00:00",
+                      "type": "sound_effect",
+                      "model": "bytedance/seed-audio-1.0",
+                      "consumed_characters": 1000,
+                      "duration_is_approximate": true
+                    }
+                  },
+                  "completed": {
+                    "summary": "Finished",
+                    "value": {
+                      "id": 48214,
+                      "uuid": "b0a4e6d2-5c1f-4d7e-8b36-6e9f0c2d7a18",
+                      "url": "https://media.easy-peasy.ai/tts/user-id/def456.mp3",
+                      "text": "Rain falling on a tin roof, a distant roll of thunder, then the rain slowly easing off",
+                      "title": "Rain falling on a tin roof, a distant roll of",
+                      "seconds": 28,
+                      "status": "completed",
+                      "created_at": "2026-12-23T09:42:00.000+00:00",
+                      "type": "sound_effect",
+                      "model": "bytedance/seed-audio-1.0",
+                      "consumed_characters": 1000,
+                      "duration_is_approximate": true
+                    }
+                  },
+                  "failed": {
+                    "summary": "Could not be made",
+                    "value": {
+                      "id": 48214,
+                      "uuid": "b0a4e6d2-5c1f-4d7e-8b36-6e9f0c2d7a18",
+                      "url": null,
+                      "text": "Rain falling on a tin roof, a distant roll of thunder, then the rain slowly easing off",
+                      "title": "Rain falling on a tin roof, a distant roll of",
+                      "seconds": 0,
+                      "status": "failed",
+                      "created_at": "2026-12-23T09:42:00.000+00:00",
+                      "type": "sound_effect",
+                      "error_message": "Could not create your sound effect. Please try again later.",
+                      "model": "bytedance/seed-audio-1.0",
+                      "consumed_characters": 0,
+                      "duration_is_approximate": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing or invalid `id`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Invalid sound ID"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or missing API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Invalid API key"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account is blocked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Your account is blocked. Please contact support."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "This account has no sound effect with this `id`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Sound effect not found"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The sound effect could not be read just now. It does not mean that the sound failed: check it again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Could not create your sound effect. Please try again later."
                 }
               }
             }
@@ -3695,47 +3984,115 @@
         "properties": {
           "prompt": {
             "type": "string",
-            "description": "Text description of the sound effect to generate.",
+            "minLength": 1,
+            "maxLength": 2000,
+            "description": "What the sound is, from 1 to 2,000 characters. Say what makes it, where it happens, and how it changes over time.",
             "example": "A door creaking open slowly in a haunted house"
           },
           "duration": {
             "type": "number",
-            "default": 5,
-            "description": "Duration of the sound effect in seconds.",
-            "example": 5
+            "minimum": 1,
+            "maximum": 30,
+            "default": 8,
+            "description": "Target length in seconds, from 1 to 30; fractions such as 1.5 are allowed. It is a guide for the AI, so the finished sound can be shorter or longer.",
+            "example": 3
+          },
+          "output_format": {
+            "type": "string",
+            "enum": [
+              "wav",
+              "mp3"
+            ],
+            "default": "wav",
+            "description": "File format: `wav` for editing, or `mp3` for a smaller file.",
+            "example": "wav"
           },
           "prompt_influence": {
             "type": "number",
-            "default": 0.3,
-            "minimum": 0,
-            "maximum": 1,
-            "description": "How closely the output follows the prompt (0.0 = more creative, 1.0 = more literal).",
-            "example": 0.3
+            "deprecated": true,
+            "description": "Ignored. It has no effect on the sound; requests that still send it keep working."
           }
         }
       },
       "GenerateSoundResponse": {
         "type": "object",
+        "required": [
+          "id",
+          "uuid",
+          "url",
+          "text",
+          "title",
+          "seconds",
+          "status",
+          "created_at",
+          "type",
+          "model",
+          "consumed_characters",
+          "duration_is_approximate"
+        ],
         "properties": {
+          "id": {
+            "type": "integer",
+            "description": "ID of the sound. Pass it to Get Sound Effect to check the sound."
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Universally unique ID (UUID) of the sound."
+          },
           "url": {
             "type": "string",
             "format": "uri",
-            "description": "URL of the generated audio file (MP3)"
+            "nullable": true,
+            "description": "Link to the finished WAV or MP3 file. `null` while the sound is being made, and if it failed."
           },
           "text": {
             "type": "string",
-            "description": "The prompt used for generation"
+            "description": "The description you sent."
+          },
+          "title": {
+            "type": "string",
+            "description": "The first words of the description."
           },
           "seconds": {
             "type": "integer",
-            "description": "Duration of the generated sound in seconds"
+            "description": "Actual length of the finished sound, rounded to whole seconds. `0` while the sound is being made, and if it failed."
           },
           "status": {
             "type": "string",
             "enum": [
-              "completed"
+              "processing",
+              "completed",
+              "failed"
             ],
-            "description": "Status of the generation"
+            "description": "`processing`: still being made. `completed`: the file is at `url`. `failed`: the sound could not be made, and `error_message` says why."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When you asked for the sound."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "sound_effect"
+            ],
+            "description": "Always `sound_effect`."
+          },
+          "error_message": {
+            "type": "string",
+            "description": "Why the sound could not be made. Only present when `status` is `failed`."
+          },
+          "model": {
+            "type": "string",
+            "description": "The model used for generation."
+          },
+          "consumed_characters": {
+            "type": "integer",
+            "description": "Text-to-speech characters the sound uses: `1000`, already counted while the sound is being made, or `0` if it failed."
+          },
+          "duration_is_approximate": {
+            "type": "boolean",
+            "description": "Always `true`: `duration` is a target, not an exact length."
           }
         }
       },

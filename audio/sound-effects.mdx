@@ -5,37 +5,59 @@ description: "Describe a sound and get a sound effect or ambience for your video
 
 **Sound Effect Generator** makes sound effects and background ambience from a description: footsteps on gravel, rain on a window, a door creaking open, a sci-fi engine hum. It makes sounds only, never speech or music; for a voiceover or a song, use [text to speech](/audio/text-to-speech) or the [music generator](/audio/music).
 
-## Generate a sound effect
+<Note>
+Sound effects are available on paid plans.
+</Note>
+
+## Make a sound effect
 
 <Steps>
   <Step title="Open Sound Effect Generator">
-    Click **Audio** > **Sound Effect Generator** in the top menu, or find it in **All Tools**. The number at the top right shows how many text-to-speech characters you have left.
+    Click **Audio** > **Sound Effect Generator** in the top menu, or find it in **All Tools**. The counter next to the title, for example **115 sounds left**, shows how many more sounds your characters cover this month.
   </Step>
   <Step title="Describe the sound">
-    Type it in **Describe the sound effect you want**, up to 2,000 characters. Say what makes the sound, where it happens, what it sounds like, and how it changes over time. **Ambience**, **Foley**, and **Sci-fi** fill in an example to start from.
+    Type it in **Describe the sound effect you want**, up to 2,000 characters. Say what makes the sound, where it happens, what it sounds like, and how it changes over time.
 
-    <Frame>
-      <img src="/images/audio/sound-effects-form.webp" alt="AI Sound Effect Generator with the description A Tibetan singing bowl struck once in a quiet room, the warm tone ringing out and slowly fading to silence, the Ambience, Foley, and Sci-fi examples, Target duration 8 sec, Download format WAV for editing, and Generate sound" />
-    </Frame>
+    Not sure where to start? Click a kind of sound under **Start with an idea**: **Interface**, **Whooshes**, **Impacts**, **Nature**, **Places**, **Foley**, **Animals**, or **Sci-fi**. It fills in a description and a length that suits it. Click the same kind again for another idea. If an idea replaces something you typed, click **Undo** in the message that appears to get your text back.
   </Step>
   <Step title="Set the length and format">
-    - **Target duration**: 1 to 30 seconds. The AI aims for it; the actual length can differ a little.
-    - **Download format**: **WAV** for editing, or **MP3** for a smaller file.
-  </Step>
-  <Step title="Click Generate sound">
-    The sound is ready in about 20 seconds and appears under **Generated Sound Effects**.
+    - **Length**: 1 to 30 seconds. Drag the slider, or click one of the quick lengths under it: 1, 3, 5, 10, 20, or 30. It's a guide for the AI; the actual length can differ.
+    - **Format**: **WAV** for editing, or **MP3** for a smaller file.
 
     <Frame>
-      <img src="/images/audio/sound-effects-result.webp" alt="Generated Sound Effects with one sound, A Tibetan singing bowl struck once in a quiet room, with Play, Share, Details, and Download buttons, and a History link" />
+      <img src="/images/audio/sound-effects-form.webp" alt="Sound Effect Generator with the counter 115 sounds left and the description Close-up rain pattering on a window, a low distant thunder roll, then rain easing off. No speech or music. Below it are eight kinds of sound under Start with an idea, with Nature selected, then Length at 30 seconds with a slider and quick lengths, Format with WAV selected, and Generate sound, 1,000 characters" width="480" />
+    </Frame>
+  </Step>
+  <Step title="Click Generate sound">
+    The sound appears at the top of **Your sounds** with **Creating your sound…** and a clock. A sound of up to 10 seconds is usually ready in about 20 seconds; one close to 30 seconds can take a minute or two.
+
+    You can leave the page while the sound is being made: it's in the list when you come back. You can make one sound at a time.
+
+    <Frame>
+      <img src="/images/audio/sound-effects-result.webp" alt="Your sounds with two sounds: rain on a window, 21.7 seconds long, and a small engine, 5 seconds long. Each has a play button, its description, a WAV label, the date, a waveform with the length, a download icon, and a menu with three dots. A View all link is above the list" />
     </Frame>
   </Step>
 </Steps>
 
-## Your sound effects
+## Your sounds
 
-Each sound has **Play**, **Share**, **Details**, and **Download**. **Details** shows the description, the date, and the characters used, and has **Delete**. **Share** works like it does for [speech](/audio/text-to-speech): **Share Publicly** makes a public link.
+**Your sounds** lists the sounds you've made, newest first. It shows 20 at a time: click **Show more** for older ones, or **View all** to open them in **History** > **Sound Effects**.
 
-The page shows your 18 most recent sounds. **History** lists the rest.
+Click the play button to listen, or click the waveform to jump to any part. The number after the waveform is the sound's actual length. The download icon saves the file in the format you chose.
+
+The **⋯** menu has more options:
+
+| Option | What it does |
+| --- | --- |
+| **Use again** | Puts the description, length, and format back in the form, so you can make a variation |
+| **Use in Video Generator** | Opens the [Video Generator](/videos/generate) with the sound added as an audio [reference](/videos/references). Add at least one image or video reference to go with it |
+| **Share** | **Share Publicly** turns on a public page for the sound, with buttons to post it on LinkedIn, Facebook, X, and Reddit. On a Teams plan you can also share it with your team |
+| **Details** | Shows the full description, the actual and target length, the format, the date, and the characters used. **Copy prompt** copies the description |
+| **Delete** | Deletes the sound after you confirm. It can't be restored, and its characters aren't given back |
+
+### If a sound fails
+
+A sound that couldn't be made stays in the list, marked **Failed**, with the reason. It uses no characters. Click **Try again** to make it with the same description and settings, or choose **Use again** in its **⋯** menu to change the description first.
 
 ## Tips for descriptions
 
@@ -46,9 +68,9 @@ The page shows your 18 most recent sounds. **History** lists the rest.
 
 ## What it costs
 
-Each sound uses 1,000 text-to-speech characters, whatever its length. Characters are used only when a sound is saved, so a failed generation costs nothing. You need at least 1,000 characters left to generate; otherwise the button changes to **Upgrade plan**. The Free plan's 100 characters aren't enough for a sound effect. See [Audio plans and limits](/audio/limits).
+Each sound uses 1,000 text-to-speech characters, whatever its length. They're set aside while the sound is being made and given back if it fails, so a failed sound costs nothing.
 
-You can make one sound at a time, together with the [audio generator](/audio/audio-generator).
+You need at least 1,000 characters left to make a sound; otherwise the button changes to **Upgrade plan**. The Free plan's 100 characters aren't enough. The counter turns amber when a fifth of your characters or less is left, and red when none are; click it then to see the plans. See [Audio plans and limits](/audio/limits).
 
 ## For developers
 

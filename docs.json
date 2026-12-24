@@ -275,7 +275,8 @@
           {
             "group": "Sound Effects",
             "pages": [
-              "api-reference/endpoint/generate-sound"
+              "api-reference/endpoint/generate-sound",
+              "api-reference/endpoint/get-sound"
             ]
           },
           {
