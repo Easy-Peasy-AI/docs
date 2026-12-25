@@ -1,0 +1,101 @@
+---
+title: "Protection"
+description: "Limit how many messages one visitor can send, pause conversations that look like spam, and block countries or IP addresses from your agent."
+---
+
+**Protection** keeps bots and abusive visitors from running up your usage. You can limit how many messages one visitor sends, pause conversations that look like spam, and block countries or addresses. It's available on every plan.
+
+Open your agent and click **Protection** in its menu. Each setting is off until you turn it on, except for an agent Marky added to a website it built for you: there the message limit and the spam check are already on. Click **Save** after a change.
+
+<Note>
+  Protection covers the chat on your website and the [shareable link](/agents/website#shareable-link). It doesn't apply to your own tests in the [Playground](/agents/playground), or to WhatsApp, Messenger, Telegram, LINE, Slack, email, phone calls, and the API.
+</Note>
+
+## Limit messages per visitor
+
+A rate limit stops one visitor, or a script, from sending too many messages in a short time.
+
+<Steps>
+  <Step title="Turn on the limit">
+    On the **Auto protection** tab, turn on **Limit messages per visitor**.
+  </Step>
+  <Step title="Set the limit">
+    Enter the **Messages allowed** and the period in **Every (seconds)**. It starts at 20 messages every 240 seconds, which is 4 minutes.
+  </Step>
+  <Step title="Write the message visitors see">
+    Change **Message to show when the limit is hit** if you like. Visitors see it instead of an answer.
+  </Step>
+  <Step title="Click Save">
+    The limit applies to new messages right away.
+  </Step>
+</Steps>
+
+| Setting | You can enter |
+| --- | --- |
+| **Messages allowed** | 1 to 1,000 |
+| **Every (seconds)** | 1 to 86,400, which is one day |
+| **Message to show when the limit is hit** | Up to 500 characters |
+
+Messages over the limit aren't answered, so they don't use your words, and they aren't added to [**Conversations**](/agents/conversations). The visitor can write again as soon as their earlier messages are older than the period you set.
+
+<Tip>
+  Visitors are counted by IP address, so people on the same network, such as an office or a school, share the limit. Allow more messages if that's where your visitors are.
+</Tip>
+
+## Pause spam conversations
+
+Turn on **Pause conversations that look like spam** to have each conversation checked after the visitor's 2nd, 4th, 8th, and 16th message. When a conversation looks like spam, your agent stops replying in it and shows your **Message to show in a paused conversation** instead. The checks don't use your words.
+
+**What counts as spam for this agent** tells the check what to look for. The default covers unwanted promotions, links and scams, gibberish and repeated text, and insults or sexual messages aimed at the agent. It also says that a customer who is frustrated, writes briefly, or goes off topic isn't spam. Change it to fit your business, up to 2,000 characters, or click **Reset to default**.
+
+### Resume a paused conversation
+
+If a real customer was paused, open [**Conversations**](/agents/conversations), click the filter icon, and turn on **Paused by spam detection**. Open the conversation to see why it was paused, then click **Resume**. A conversation you resume isn't paused again.
+
+## Block countries and addresses
+
+Visitors you block don't see the chat on your website. If they open your agent's link, they read "This chat isn't available right now." On the **Blocklists** tab:
+
+- **Blocked countries:** search for a country and choose it. Pick as many as you need.
+- **Blocked IP addresses:** enter one address or range per line, up to 500. Both IPv4 and IPv6 work.
+
+```text
+203.0.113.7
+198.51.100.0/24
+2001:db8::/32
+```
+
+The widest range you can block is `/8` for IPv4 and `/16` for IPv6, so a typing mistake can't turn your agent off for most of the internet.
+
+To block someone who is already chatting with your agent, open the conversation, click **Details**, and click **Block** next to the IP address. **Unblock** in the same place takes it off the list.
+
+## Which one to use
+
+| What you see | What helps |
+| --- | --- |
+| Hundreds of messages from one visitor | **Limit messages per visitor** |
+| Promotions, links, or gibberish in **Conversations** | **Pause conversations that look like spam** |
+| One person who keeps coming back to abuse the agent | **Block** next to their IP address in **Details** |
+| Traffic from countries you don't serve | **Blocked countries** |
+| Your chat appearing on someone else's website | [**Allowed Domains**](/agents/settings#allowed-domains) in **Settings** |
+
+<AccordionGroup>
+  <Accordion title="Customers in one office reach the limit">
+    They share one IP address, so they're counted as one visitor. Raise **Messages allowed**, or make the period shorter.
+  </Accordion>
+  <Accordion title="A spam conversation wasn't paused">
+    The check runs only after the visitor's 2nd, 4th, 8th, and 16th message, so a shorter conversation may not be checked yet. If the agent keeps missing one kind of message, describe it in **What counts as spam for this agent**.
+  </Accordion>
+  <Accordion title="A blocked visitor is chatting again">
+    People can get a new address, for example by switching from Wi-Fi to mobile data. Turn on **Limit messages per visitor** as well, or block a range of addresses.
+  </Accordion>
+</AccordionGroup>
+
+<Columns cols={2}>
+  <Card title="Conversations" icon="comments" href="/agents/conversations">
+    See who writes to your agent, and resume paused chats.
+  </Card>
+  <Card title="Limits and usage" icon="gauge" href="/agents/limits-and-usage">
+    What agent replies use from your plan.
+  </Card>
+</Columns>

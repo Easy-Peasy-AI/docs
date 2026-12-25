@@ -13,14 +13,14 @@ description: "Read what people ask your agent, see where they came from, fix wro
 
 Open your agent and click **Activity** > **Conversations**.
 
-- The menu at the top chooses the channel: **Web**, **WhatsApp**, **Messenger**, **LINE**, or **Telegram**. **Web** includes the website chat, the shareable link, the Playground, and voice calls.
-- Each conversation in the list shows the visitor's country, device, and browser, the time, the first message, and its sentiment once it's been analyzed. A phone icon marks conversations with a voice call, with the number of calls when there was more than one.
+- The icons at the top choose the channel: **Web**, **Phone**, **Email**, **WhatsApp**, **Messenger**, **LINE**, or **Telegram**. **Web** includes the website chat, the shareable link, the Playground, and voice calls.
+- Each conversation in the list shows who wrote, the time and text of their latest message, and its sentiment once it's been analyzed. Website visitors who didn't leave a name or email show up by city or country. A phone icon marks conversations with a voice call, with the number of calls when there was more than one.
 - Click a conversation to read it. Scroll down and click **Load more conversations** for older ones.
 - The refresh icon beside **Conversations** loads new messages without reloading the page.
 
 ## Filter conversations
 
-On the **Web** channel, click the filter icon beside **Conversations** to narrow the list. The filters apply as you pick them, appear as chips under the channel menu, and can be removed one at a time or with **Clear all**.
+On the **Web** channel, click the filter icon beside **Conversations** to narrow the list. The filters apply as you pick them, appear as chips under the channel icons, and can be removed one at a time or with **Clear all**.
 
 | Filter | Shows |
 | --- | --- |
@@ -29,11 +29,12 @@ On the **Web** channel, click the filter icon beside **Conversations** to narrow
 | **Feedback** | Conversations where the visitor gave an answer a thumbs up or a thumbs down |
 | **Conversations with a voice call** | Conversations where the visitor called your agent |
 | **Visitors who shared contact details** | Conversations where you know the visitor's name, email, or phone number |
+| **Paused by spam detection** | Conversations your agent stopped replying in, because they looked like spam. See [Protection](/agents/protection#pause-spam-conversations) |
 
 Under each answer, a percentage shows how confident the agent was. Low scores point to questions its knowledge doesn't cover well.
 
 <Note>
-  Conversations on Slack, email, phone calls, Basecamp, and the REST API aren't listed here.
+  Conversations on Slack, Basecamp, and the REST API aren't listed here.
 </Note>
 
 ## Voice calls
@@ -87,7 +88,12 @@ The question and your answer are added to [**Knowledge**](/agents/knowledge) as 
 ## Export and delete
 
 - To download the conversations, click the **⋯** menu beside **Conversations** and choose **Export as PDF** or **Export as JSON**. The export contains every conversation of the channel, not only the filtered ones. It isn't available for Telegram.
-- To delete a conversation, hover over it in the list and click the trash icon. Deleting can't be undone.
+- To delete a conversation, hover over it in the list and click the trash icon.
+- To delete several, open the **⋯** menu, choose **Select conversations**, tick them, and click **Delete**.
+- To delete everything before a certain day, open the **⋯** menu, choose **Delete older conversations**, and pick the day. It covers every channel, and you choose whether leads and form answers from before that day are deleted too. Only the agent's owner can do this.
+- To have old conversations deleted automatically, set a period in [**Settings** > **Data retention**](/agents/settings#data-retention).
+
+Deleting can't be undone.
 
 <Columns cols={2}>
   <Card title="Analytics" icon="chart-line" href="/agents/analytics">

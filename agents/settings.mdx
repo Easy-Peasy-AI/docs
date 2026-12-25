@@ -1,6 +1,6 @@
 ---
 title: "Agent settings"
-description: "Control who can chat with your agent, whether it answers only from its knowledge, which websites can embed it, team sharing, publishing to Marky, and deleting it."
+description: "Control who can chat with your agent, whether it answers only from its knowledge, which websites can embed it, how long it keeps conversations, team sharing, publishing to Marky, and deleting it."
 ---
 
 Open your agent and click **Settings**. Click **Save** after changing the settings in the first card.
@@ -41,6 +41,38 @@ localhost:3000
 <Warning>
   With a list set, the agent answers only chats that come from those websites. The [shareable link](/agents/website#shareable-link) stops working, and so does **Preview**, unless you also add `easy-peasy.ai`. Allowed domains keep your widget off other people's websites; they aren't a way to protect private information.
 </Warning>
+
+To limit how many messages one visitor can send, or to block countries and addresses, see [Protection](/agents/protection).
+
+## Data retention
+
+Your agent keeps its conversations until you delete them. To have old ones deleted automatically, for example to follow your privacy policy, choose a period in **Data retention**.
+
+<Steps>
+  <Step title="Choose the period">
+    Under **Delete conversations after**, choose **30 days**, **90 days**, **6 months**, **1 year**, or **2 years**. For another period, choose **Custom** and enter 30 to 3,650 days. **Never (keep all conversations)** turns it off.
+  </Step>
+  <Step title="Decide about leads">
+    [Leads](/agents/leads) and form answers stay until you delete them, even after their conversation is gone. To delete them after the same period, turn on **Also delete leads and form answers after this period**.
+  </Step>
+  <Step title="Save and confirm">
+    Click **Save**. When the new period deletes more than before, you're asked to confirm: click **Delete older conversations**.
+  </Step>
+</Steps>
+
+<Warning>
+  The first conversations are deleted within about an hour, and deleted conversations can't be recovered. To keep a copy, [export them](/agents/conversations#export-and-delete) before you save.
+</Warning>
+
+What the period covers:
+
+- It applies to conversations on every channel, not only your website, and to images visitors sent.
+- A chat on your website is deleted as a whole once its last message is older than the period. On WhatsApp, Messenger, Telegram, LINE, Slack, email, and phone, where a conversation with one customer can go on for years, only the messages older than the period are deleted.
+- After the first time, older conversations are deleted once a day.
+- [**Analytics**](/agents/analytics) counts only conversations that are still stored, so numbers for older periods go down.
+- A visitor's browser keeps its own copy of their chat until they clear it.
+
+Only the agent's owner can change the period. Team members can see it.
 
 ## Publish to Marky Agent
 
