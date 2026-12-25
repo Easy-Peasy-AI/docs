@@ -1,0 +1,15 @@
+---
+title: 'List suggestions'
+openapi: 'GET /api/agents/{agent_id}/suggestions'
+---
+
+This is what the agent's **Suggestions** page shows in the dashboard. Each question comes with examples from real conversations. Your key needs [agent access](/api-reference/agents#get-a-key-that-can-read-agents).
+
+```bash
+curl https://easy-peasy.ai/api/agents/YOUR_AGENT_ID/suggestions \
+  -H "x-api-key: YOUR_API_KEY"
+```
+
+To open the [conversation](/api-reference/endpoint/get-agent-conversation) an example comes from, pass its `conversation_id` and `channel`. Examples from emails have no `conversation_id`.
+
+The questions at the top came up most often, so answering them helps the most visitors. You approve or dismiss suggestions in the dashboard. An approved answer joins the agent's knowledge.

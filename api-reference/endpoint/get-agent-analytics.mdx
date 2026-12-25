@@ -1,0 +1,16 @@
+---
+title: 'Get analytics'
+openapi: 'GET /api/agents/{agent_id}/analytics'
+---
+
+The numbers behind the agent's [**Analytics**](/agents/analytics) page. Your key needs [agent access](/api-reference/agents#get-a-key-that-can-read-agents).
+
+```bash
+curl "https://easy-peasy.ai/api/agents/YOUR_AGENT_ID/analytics?start=2026-12-01&end=2026-12-31&timezone=Europe/Berlin" \
+  -H "x-api-key: YOUR_API_KEY"
+```
+
+- Without `start` and `end`, you get the last 30 days. A period can be up to 120 days.
+- The numbers count chats on your website and shareable link, voice calls, and phone calls. For WhatsApp, email, and other channels, use [List conversations](/api-reference/endpoint/list-agent-conversations).
+- Your own tests in the Playground and on the Preview page are left out, unless you set `include_test_chats`.
+- Only conversations that are still stored count. If old ones are deleted, numbers for older periods go down.

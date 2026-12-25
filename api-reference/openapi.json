@@ -2,8 +2,8 @@
   "openapi": "3.0.1",
   "info": {
     "title": "Easy-Peasy.AI API",
-    "description": "API for Easy-Peasy.AI text, image, video, audio, and chat features. Authenticate with an API key from https://easy-peasy.ai/settings/api. Individual endpoints document public access and alternative authentication methods.",
-    "version": "1.0.5"
+    "description": "API for Easy-Peasy.AI text, image, video, audio, chat, and AI agent features. Authenticate with an API key from https://easy-peasy.ai/settings/api. Individual endpoints document public access and alternative authentication methods.",
+    "version": "1.1.0"
   },
   "servers": [
     {
@@ -2733,6 +2733,2038 @@
           }
         }
       }
+    },
+    "/api/agents": {
+      "get": {
+        "summary": "List agents",
+        "operationId": "listAgents",
+        "description": "Your agents, newest first, and the ones teammates share with your team.",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Words in the agent’s name or description.",
+            "example": "yoga"
+          },
+          {
+            "name": "include_activity",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "description": "Add `activity`, `knowledge`, and `channels` to each agent. Slower, and at most 20 agents at a time."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            },
+            "description": "How many to return. At most 20 with `include_activity`."
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            },
+            "description": "Where to start: the `next_offset` of the page before."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of agents.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsListResponse"
+                },
+                "examples": {
+                  "plain": {
+                    "summary": "All agents",
+                    "value": {
+                      "agents": [
+                        {
+                          "id": "5d8e7f60-1a2b-4c3d-9e4f-6a7b8c9d0e1f",
+                          "name": "Teacher onboarding",
+                          "description": null,
+                          "model": "gpt-6-luna",
+                          "model_name": "GPT-6 Luna",
+                          "public": false,
+                          "owned_by_you": true,
+                          "created_at": "2026-11-20T14:30:00.000Z",
+                          "dashboard_url": "https://easy-peasy.ai/agents/5d8e7f60-1a2b-4c3d-9e4f-6a7b8c9d0e1f/info"
+                        },
+                        {
+                          "id": "9b2f4c1e-6a7d-4e0b-8c35-1d2e3f4a5b6c",
+                          "name": "Example Yoga Studio",
+                          "description": "Answers questions about classes, prices and bookings.",
+                          "model": "gpt-6-luna",
+                          "model_name": "GPT-6 Luna",
+                          "public": true,
+                          "owned_by_you": true,
+                          "created_at": "2026-10-02T09:00:00.000Z",
+                          "dashboard_url": "https://easy-peasy.ai/agents/9b2f4c1e-6a7d-4e0b-8c35-1d2e3f4a5b6c/info"
+                        }
+                      ],
+                      "total": 2,
+                      "next_offset": null
+                    }
+                  },
+                  "activity": {
+                    "summary": "With include_activity",
+                    "value": {
+                      "agents": [
+                        {
+                          "id": "9b2f4c1e-6a7d-4e0b-8c35-1d2e3f4a5b6c",
+                          "name": "Example Yoga Studio",
+                          "description": "Answers questions about classes, prices and bookings.",
+                          "model": "gpt-6-luna",
+                          "model_name": "GPT-6 Luna",
+                          "public": true,
+                          "owned_by_you": true,
+                          "created_at": "2026-10-02T09:00:00.000Z",
+                          "dashboard_url": "https://easy-peasy.ai/agents/9b2f4c1e-6a7d-4e0b-8c35-1d2e3f4a5b6c/info",
+                          "activity": {
+                            "conversations_last_7_days": 2,
+                            "conversations_previous_7_days": 1,
+                            "last_conversation_at": "2026-12-23T17:02:07.000Z",
+                            "counts_may_be_low": false
+                          },
+                          "knowledge": {
+                            "total": 3,
+                            "failed": 1,
+                            "in_training": 0
+                          },
+                          "channels": [
+                            {
+                              "channel": "telegram",
+                              "paused": false
+                            }
+                          ]
+                        }
+                      ],
+                      "total": 1,
+                      "next_offset": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter the endpoint doesn’t take, or a value that can’t be used. The error says what fits.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsApiError"
+                },
+                "example": {
+                  "error": "limit must be a whole number from 1 to 50."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No API key, or an invalid one.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsApiError"
+                },
+                "example": {
+                  "error": "Invalid API key"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The API key has no agent access, or the account is blocked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsApiError"
+                },
+                "example": {
+                  "error": "This API key can’t read agents. Create a key with agent access in Settings → API/MCP.",
+                  "code": "insufficient_scope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Wait a minute: `Retry-After` says how many seconds.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsApiError"
+                },
+                "example": {
+                  "error": "Too many requests. Please wait a minute and try again."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Something went wrong on our side.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsApiError"
+                },
+                "example": {
+                  "error": "Something went wrong. Please try again."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/agents/{agent_id}": {
+      "get": {
+        "summary": "Get an agent",
+        "operationId": "getAgent",
+        "description": "How an agent is set up: instructions, guardrails, model, greeting, actions, channels, protection, and data retention.",
+        "parameters": [
+          {
+            "name": "agent_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The agent’s ID, from List agents.",
+            "example": "9b2f4c1e-6a7d-4e0b-8c35-1d2e3f4a5b6c"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The agent’s setup.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentResponse"
+                },
+                "example": {
+                  "agent": {
+                    "id": "9b2f4c1e-6a7d-4e0b-8c35-1d2e3f4a5b6c",
+                    "name": "Example Yoga Studio",
+                    "description": "Answers questions about classes, prices and bookings.",
+                    "model": "gpt-6-luna",
+                    "model_name": "GPT-6 Luna",
+                    "public": true,
+                    "owned_by_you": true,
+                    "created_at": "2026-10-02T09:00:00.000Z",
+                    "dashboard_url": "https://easy-peasy.ai/agents/9b2f4c1e-6a7d-4e0b-8c35-1d2e3f4a5b6c/info",
+                    "activity": {
+                      "conversations_last_7_days": 2,
+                      "conversations_previous_7_days": 1,
+                      "last_conversation_at": "2026-12-23T17:02:07.000Z",
+                      "counts_may_be_low": false
+                    },
+                    "knowledge": {
+                      "total": 3,
+                      "failed": 1,
+                      "in_training": 0
+                    },
+                    "channels": [
+                      {
+                        "channel": "telegram",
+                        "paused": false
+                      }
+                    ],
+                    "blocked": false,
+                    "shared_with_team": false,
+                    "available_in_marky": false,
+                    "instructions": "You are the assistant of Example Yoga Studio. Answer in two or three short sentences.",
+                    "guardrails": "Only answer questions about the studio. Never give medical advice.",
+                    "temperature": 0.4,
+                    "uses_knowledge": true,
+                    "first_message": "Hi! Ask me about classes, prices or bookings.",
+                    "starter_questions": [
+                      "What classes do you offer?",
+                      "How much is a trial class?"
+                    ],
+                    "visitors_can_rate_replies": true,
+                    "lead_form": true,
+                    "allowed_domains": [
+                      "example.com"
+                    ],
+                    "actions": [
+                      {
+                        "id": "b7c1d2e3-0001-4a5b-8c6d-7e8f90a1b2c3",
+                        "name": "Book a trial class",
+                        "type": "google-calendar-action",
+                        "enabled": true,
+                        "needs_setup": false,
+                        "instructions": "Use it when someone wants to try a class."
+                      },
+                      {
+                        "id": "b7c1d2e3-0002-4a5b-8c6d-7e8f90a1b2c3",
+                        "name": "Waiting list",
+                        "type": "custom-form",
+                        "enabled": true,
+                        "needs_setup": false,
+                        "instructions": null
+                      }
+                    ],
+                    "protection": {
+                      "message_limit": {
+                        "max_messages": 20,
+                        "per_seconds": 240,
+                        "message": "You've sent a lot of messages in a short time. Please wait a moment and try again."
+                      },
+                      "spam_detection": true,
+                      "blocked_ips": 0,
+                      "blocked_countries": []
+                    },
+                    "conversation_retention": {
+                      "delete_after_days": 180,
+                      "includes_leads": false
+                    },
+                    "chat_url": "https://bots.easy-peasy.ai/bot/9b2f4c1e-6a7d-4e0b-8c35-1d2e3f4a5b6c"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter the endpoint doesn’t take, or a value that can’t be used. The error says what fits.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsApiError"
+                },
+                "example": {
+                  "error": "Unknown parameter: include_activity. This endpoint takes none."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No API key, or an invalid one.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsApiError"
+                },
+                "example": {
+                  "error": "Invalid API key"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The API key has no agent access, or the account is blocked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsApiError"
+                },
+                "example": {
+                  "error": "This API key can’t read agents. Create a key with agent access in Settings → API/MCP.",
+                  "code": "insufficient_scope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No agent with this ID in your account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsApiError"
+                },
+                "example": {
+                  "error": "Agent not found. GET /api/agents lists the agents of this account."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Wait a minute: `Retry-After` says how many seconds.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsApiError"
+                },
+                "example": {
+                  "error": "Too many requests. Please wait a minute and try again."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Something went wrong on our side.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsApiError"
+                },
+                "example": {
+                  "error": "Something went wrong. Please try again."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/agents/{agent_id}/health": {
+      "get": {
+        "summary": "Check an agent",
+        "operationId": "checkAgent",
+        "description": "What keeps an agent from answering, or from answering well, worst first, with what to do about each.",
+        "parameters": [
+          {
+            "name": "agent_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The agent’s ID, from List agents.",
+            "example": "9b2f4c1e-6a7d-4e0b-8c35-1d2e3f4a5b6c"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The check-up.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentHealthResponse"
+                },
+                "example": {
+                  "health": {
+                    "status": "needs_attention",
+                    "issues": [
+                      {
+                        "code": "knowledge_failed",
+                        "severity": "medium",
+                        "title": "1 knowledge source could not be learned, so the agent doesn’t know what’s in it.",
+                        "fix": "Try it again, replace it, or remove it if it no longer matters.",
+                        "url": "https://easy-peasy.ai/agents/9b2f4c1e-6a7d-4e0b-8c35-1d2e3f4a5b6c/knowledge",
+                        "count": 1,
+                        "examples": [
+                          "/prices (page not found)"
+                        ]
+                      },
+                      {
+                        "code": "unanswered_questions",
+                        "severity": "medium",
+                        "title": "Visitors asked 1 question it couldn’t answer.",
+                        "fix": "Write the answer it should give, or dismiss the question if it doesn’t matter. Approved answers join its knowledge.",
+                        "url": "https://easy-peasy.ai/agents/9b2f4c1e-6a7d-4e0b-8c35-1d2e3f4a5b6c/suggestions",
+                        "count": 1,
+                        "examples": [
+                          "Is there parking at the studio? (asked 4 times)"
+                        ]
+                      },
+                      {
+                        "code": "thumbs_down",
+                        "severity": "low",
+                        "title": "1 reply was marked as not helpful in the last 30 days, and 1 as helpful.",
+                        "fix": "Read that conversation and add the missing answer.",
+                        "url": "https://easy-peasy.ai/agents/9b2f4c1e-6a7d-4e0b-8c35-1d2e3f4a5b6c/conversations?feedback=dislike",
+                        "count": 1
+                      }
+                    ],
+                    "not_checked": [],
+                    "activity": {
+                      "conversations_last_7_days": 2,
+                      "conversations_previous_7_days": 1,
+                      "last_conversation_at": "2026-12-23T17:02:07.000Z",
+                      "counts_may_be_low": false
+                    },
+                    "ratings_last_30_days": {
+                      "up": 1,
+                      "down": 1
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter the endpoint doesn’t take, or a value that can’t be used. The error says what fits.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsApiError"
+                },
+                "example": {
+                  "error": "Unknown parameter: include_activity. This endpoint takes none."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No API key, or an invalid one.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsApiError"
+                },
+                "example": {
+                  "error": "Invalid API key"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The API key has no agent access, or the account is blocked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsApiError"
+                },
+                "example": {
+                  "error": "This API key can’t read agents. Create a key with agent access in Settings → API/MCP.",
+                  "code": "insufficient_scope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No agent with this ID in your account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsApiError"
+                },
+                "example": {
+                  "error": "Agent not found. GET /api/agents lists the agents of this account."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Wait a minute: `Retry-After` says how many seconds.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsApiError"
+                },
+                "example": {
+                  "error": "Too many requests. Please wait a minute and try again."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Something went wrong on our side.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsApiError"
+                },
+                "example": {
+                  "error": "Something went wrong. Please try again."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/agents/{agent_id}/analytics": {
+      "get": {
+        "summary": "Get analytics",
+        "operationId": "getAgentAnalytics",
+        "description": "An agent’s numbers for a period, next to the period before it.",
+        "parameters": [
+          {
+            "name": "agent_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The agent’s ID, from List agents.",
+            "example": "9b2f4c1e-6a7d-4e0b-8c35-1d2e3f4a5b6c"
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "First day. The default is 29 days before `end`.",
+            "example": "2026-12-22"
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Last day, included. The default is today. A period can be up to 120 days.",
+            "example": "2026-12-24"
+          },
+          {
+            "name": "timezone",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "UTC"
+            },
+            "description": "The time zone to count days in, by name.",
+            "example": "Europe/Berlin"
+          },
+          {
+            "name": "include_test_chats",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "description": "Count your own test chats too."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The numbers.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentAnalyticsResponse"
+                },
+                "example": {
+                  "analytics": {
+                    "period": {
+                      "start": "2026-12-22",
+                      "end": "2026-12-24",
+                      "days": 3,
+                      "timezone": "UTC"
+                    },
+                    "previous_period": {
+                      "start": "2026-12-19",
+                      "end": "2026-12-21"
+                    },
+                    "channels_counted": [
+                      "website",
+                      "voice",
+                      "phone"
+                    ],
+                    "totals": {
+                      "conversations": 2,
+                      "customer_messages": 4,
+                      "voice_calls": 0,
+                      "voice_minutes": 0,
+                      "phone_calls": 0,
+                      "thumbs_up": 1,
+                      "thumbs_down": 1,
+                      "sentiment": {
+                        "positive": 1,
+                        "neutral": 1,
+                        "negative": 0,
+                        "not_analyzed": 0
+                      }
+                    },
+                    "previous_totals": {
+                      "conversations": 0,
+                      "customer_messages": 0,
+                      "voice_calls": 0,
+                      "voice_minutes": 0,
+                      "phone_calls": 0,
+                      "thumbs_up": 0,
+                      "thumbs_down": 0,
+                      "sentiment": {
+                        "positive": 0,
+                        "neutral": 0,
+                        "negative": 0,
+                        "not_analyzed": 0
+                      }
+                    },
+                    "conversations_change": null,
+                    "helpful_share": 0.5,
+                    "visitors_can_rate_replies": true,
+                    "daily": [
+                      {
+                        "date": "2026-12-22",
+                        "conversations": 1,
+                        "customer_messages": 2,
+                        "voice_calls": 0,
+                        "phone_calls": 0
+                      },
+                      {
+                        "date": "2026-12-23",
+                        "conversations": 1,
+                        "customer_messages": 2,
+                        "voice_calls": 0,
+                        "phone_calls": 0
+                      },
+                      {
+                        "date": "2026-12-24",
+                        "conversations": 0,
+                        "customer_messages": 0,
+                        "voice_calls": 0,
+                        "phone_calls": 0
+                      }
+                    ],
+                    "top_countries": [
+                      {
+                        "country": "DE",
+                        "conversations": 1
+                      },
+                      {
+                        "country": "US",
+                        "conversations": 1
+                      }
+                    ],
+                    "top_pages": [
+                      {
+                        "page": "example.com/contact",
+                        "url": "https://example.com/contact",
+                        "conversations": 1
+                      },
+                      {
+                        "page": "example.com/schedule",
+                        "url": "https://example.com/schedule",
+                        "conversations": 1
+                      }
+                    ],
+                    "test_chats": {
+                      "conversations": 0,
+                      "included": false
+                    },
+                    "counts_may_be_low": false
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter the endpoint doesn’t take, or a value that can’t be used. The error says what fits.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsApiError"
+                },
+                "example": {
+                  "error": "start must be a date like 2026-12-31."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No API key, or an invalid one.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsApiError"
+                },
+                "example": {
+                  "error": "Invalid API key"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The API key has no agent access, or the account is blocked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsApiError"
+                },
+                "example": {
+                  "error": "This API key can’t read agents. Create a key with agent access in Settings → API/MCP.",
+                  "code": "insufficient_scope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No agent with this ID in your account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsApiError"
+                },
+                "example": {
+                  "error": "Agent not found. GET /api/agents lists the agents of this account."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Wait a minute: `Retry-After` says how many seconds.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsApiError"
+                },
+                "example": {
+                  "error": "Too many requests. Please wait a minute and try again."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Something went wrong on our side.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsApiError"
+                },
+                "example": {
+                  "error": "Something went wrong. Please try again."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/agents/{agent_id}/knowledge": {
+      "get": {
+        "summary": "List knowledge",
+        "operationId": "listAgentKnowledge",
+        "description": "What an agent learned from, newest first, and whether each source was learned.",
+        "parameters": [
+          {
+            "name": "agent_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The agent’s ID, from List agents.",
+            "example": "9b2f4c1e-6a7d-4e0b-8c35-1d2e3f4a5b6c"
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "website",
+                "file",
+                "text",
+                "qna",
+                "youtube",
+                "cloud"
+              ]
+            },
+            "description": "Only this type of source."
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "trained",
+                "training",
+                "failed",
+                "stuck"
+              ]
+            },
+            "description": "Only sources with this status.",
+            "example": "failed"
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Words in the address, title, or text."
+          },
+          {
+            "name": "include_content",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "description": "Add the text of `text` and `qna` sources. At most 20 sources at a time."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            },
+            "description": "How many to return. At most 20 with `include_content`."
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            },
+            "description": "Where to start: the `next_offset` of the page before."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of knowledge sources.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentKnowledgeListResponse"
+                },
+                "examples": {
+                  "plain": {
+                    "summary": "All sources",
+                    "value": {
+                      "sources": [
+                        {
+                          "id": "clx3trial",
+                          "type": "qna",
+                          "title": "Is the first class free?",
+                          "detail": "Yes. Your first class is free. Book it on the schedule page.",
+                          "url": null,
+                          "status": "trained",
+                          "failure_reason": null,
+                          "characters": 84,
+                          "almost_empty": false,
+                          "added_at": "2026-12-03T12:00:00.000Z"
+                        },
+                        {
+                          "id": "clx2prices",
+                          "type": "website",
+                          "title": "/prices",
+                          "detail": null,
+                          "url": "https://example.com/prices",
+                          "status": "failed",
+                          "failure_reason": "not_found",
+                          "characters": null,
+                          "almost_empty": false,
+                          "added_at": "2026-12-01T09:11:00.000Z"
+                        },
+                        {
+                          "id": "clx1schedule",
+                          "type": "website",
+                          "title": "/schedule",
+                          "detail": null,
+                          "url": "https://example.com/schedule",
+                          "status": "trained",
+                          "failure_reason": null,
+                          "characters": 4210,
+                          "almost_empty": false,
+                          "added_at": "2026-12-01T09:10:00.000Z"
+                        }
+                      ],
+                      "total": 3,
+                      "next_offset": null
+                    }
+                  },
+                  "content": {
+                    "summary": "Questions with include_content",
+                    "value": {
+                      "sources": [
+                        {
+                          "id": "clx3trial",
+                          "type": "qna",
+                          "title": "Is the first class free?",
+                          "detail": "Yes. Your first class is free. Book it on the schedule page.",
+                          "url": null,
+                          "status": "trained",
+                          "failure_reason": null,
+                          "characters": 84,
+                          "almost_empty": false,
+                          "added_at": "2026-12-03T12:00:00.000Z",
+                          "content": "Question: Is the first class free?\nAnswer: Yes. Your first class is free. Book it on the schedule page.",
+                          "content_cut": false
+                        }
+                      ],
+                      "total": 1,
+                      "next_offset": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter the endpoint doesn’t take, or a value that can’t be used. The error says what fits.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsApiError"
+                },
+                "example": {
+                  "error": "status must be one of: trained, training, failed, stuck."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No API key, or an invalid one.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsApiError"
+                },
+                "example": {
+                  "error": "Invalid API key"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The API key has no agent access, or the account is blocked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsApiError"
+                },
+                "example": {
+                  "error": "This API key can’t read agents. Create a key with agent access in Settings → API/MCP.",
+                  "code": "insufficient_scope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No agent with this ID in your account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsApiError"
+                },
+                "example": {
+                  "error": "Agent not found. GET /api/agents lists the agents of this account."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Wait a minute: `Retry-After` says how many seconds.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsApiError"
+                },
+                "example": {
+                  "error": "Too many requests. Please wait a minute and try again."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Something went wrong on our side.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsApiError"
+                },
+                "example": {
+                  "error": "Something went wrong. Please try again."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/agents/{agent_id}/knowledge/{source_id}": {
+      "get": {
+        "summary": "Get a knowledge source",
+        "operationId": "getAgentKnowledge",
+        "description": "What an agent has of one source: all of a text or answer, or the passages it learned from a page, file, or video.",
+        "parameters": [
+          {
+            "name": "agent_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The agent’s ID, from List agents.",
+            "example": "9b2f4c1e-6a7d-4e0b-8c35-1d2e3f4a5b6c"
+          },
+          {
+            "name": "source_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The source’s ID, from List knowledge.",
+            "example": "clx1schedule"
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            },
+            "description": "Where to go on reading: the `next_offset` of the part before."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The source.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentKnowledgeSourceResponse"
+                },
+                "examples": {
+                  "page": {
+                    "summary": "A website page",
+                    "value": {
+                      "source": {
+                        "id": "clx1schedule",
+                        "type": "website",
+                        "title": "/schedule",
+                        "detail": null,
+                        "url": "https://example.com/schedule",
+                        "status": "trained",
+                        "failure_reason": null,
+                        "characters": 4210,
+                        "almost_empty": false,
+                        "added_at": "2026-12-01T09:10:00.000Z",
+                        "passages": [
+                          "Class schedule. Monday: Morning Flow at 7:30, Yin at 19:00. Tuesday: Beginners at 18:00.",
+                          "Bring a mat or borrow one at the desk. Doors open 15 minutes before each class."
+                        ],
+                        "total_passages": 2,
+                        "next_offset": null
+                      }
+                    }
+                  },
+                  "question": {
+                    "summary": "A question and answer",
+                    "value": {
+                      "source": {
+                        "id": "clx3trial",
+                        "type": "qna",
+                        "title": "Is the first class free?",
+                        "detail": "Yes. Your first class is free. Book it on the schedule page.",
+                        "url": null,
+                        "status": "trained",
+                        "failure_reason": null,
+                        "characters": 84,
+                        "almost_empty": false,
+                        "added_at": "2026-12-03T12:00:00.000Z",
+                        "content": "Question: Is the first class free?\nAnswer: Yes. Your first class is free. Book it on the schedule page.",
+                        "total_characters": 103,
+                        "next_offset": null
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter the endpoint doesn’t take, or a value that can’t be used. The error says what fits.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsApiError"
+                },
+                "example": {
+                  "error": "offset must be a whole number from 0 to 10000000."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No API key, or an invalid one.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsApiError"
+                },
+                "example": {
+                  "error": "Invalid API key"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The API key has no agent access, or the account is blocked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsApiError"
+                },
+                "example": {
+                  "error": "This API key can’t read agents. Create a key with agent access in Settings → API/MCP.",
+                  "code": "insufficient_scope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such agent in your account, or no such source.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsApiError"
+                },
+                "example": {
+                  "error": "This agent has no such knowledge source."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Wait a minute: `Retry-After` says how many seconds.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsApiError"
+                },
+                "example": {
+                  "error": "Too many requests. Please wait a minute and try again."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Something went wrong on our side.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsApiError"
+                },
+                "example": {
+                  "error": "Something went wrong. Please try again."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/agents/{agent_id}/conversations": {
+      "get": {
+        "summary": "List conversations",
+        "operationId": "listAgentConversations",
+        "description": "An agent’s conversations in one channel, newest first.",
+        "parameters": [
+          {
+            "name": "agent_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The agent’s ID, from List agents.",
+            "example": "9b2f4c1e-6a7d-4e0b-8c35-1d2e3f4a5b6c"
+          },
+          {
+            "name": "channel",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "website",
+                "whatsapp",
+                "messenger",
+                "telegram",
+                "line",
+                "email",
+                "phone"
+              ],
+              "default": "website"
+            },
+            "description": "Which channel’s conversations. `website` includes your shareable link and voice calls."
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "24h",
+                "7d",
+                "30d",
+                "90d"
+              ]
+            },
+            "description": "Only conversations from this period. Website only.",
+            "example": "30d"
+          },
+          {
+            "name": "rating",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "up",
+                "down"
+              ]
+            },
+            "description": "Only conversations with an answer rated this way. Website only.",
+            "example": "down"
+          },
+          {
+            "name": "sentiment",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "positive",
+                "neutral",
+                "negative"
+              ]
+            },
+            "description": "Only conversations with this mood. Website only."
+          },
+          {
+            "name": "with_contact",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "description": "Only visitors who left a name, email address, or phone number. Website only."
+          },
+          {
+            "name": "with_voice_call",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "description": "Only conversations with a voice call. Website only."
+          },
+          {
+            "name": "paused_as_spam",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "description": "Only conversations spam detection paused. Website only."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            },
+            "description": "How many to return."
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            },
+            "description": "Where to start: the `next_offset` of the page before."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of conversations.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentConversationsListResponse"
+                },
+                "example": {
+                  "channel": "website",
+                  "conversations": [
+                    {
+                      "id": "c41f2a6e-3b5d-4f7a-8e9c-0d1b2a3f4e5d",
+                      "channel": "website",
+                      "started_at": "2026-12-23T17:01:32.000Z",
+                      "last_message_at": "2026-12-23T17:02:11.000Z",
+                      "message_count": 4,
+                      "customer_message": "Do you have parking?",
+                      "agent_reply": "I don’t have that information. Please ask the studio.",
+                      "sentiment": "neutral",
+                      "contact": {
+                        "name": "Alex Example",
+                        "email": "alex@example.com",
+                        "phone": null
+                      },
+                      "country": "DE",
+                      "page_url": "https://example.com/contact",
+                      "voice_call": false,
+                      "test_chat": false,
+                      "paused_as_spam": false,
+                      "dashboard_url": "https://easy-peasy.ai/agents/9b2f4c1e-6a7d-4e0b-8c35-1d2e3f4a5b6c/conversations?conversation=c41f2a6e-3b5d-4f7a-8e9c-0d1b2a3f4e5d"
+                    }
+                  ],
+                  "next_offset": 1
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter the endpoint doesn’t take, or a value that can’t be used. The error says what fits.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsApiError"
+                },
+                "example": {
+                  "error": "rating only works for the website channel."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No API key, or an invalid one.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsApiError"
+                },
+                "example": {
+                  "error": "Invalid API key"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The API key has no agent access, or the account is blocked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsApiError"
+                },
+                "example": {
+                  "error": "This API key can’t read agents. Create a key with agent access in Settings → API/MCP.",
+                  "code": "insufficient_scope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No agent with this ID in your account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsApiError"
+                },
+                "example": {
+                  "error": "Agent not found. GET /api/agents lists the agents of this account."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Wait a minute: `Retry-After` says how many seconds.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsApiError"
+                },
+                "example": {
+                  "error": "Too many requests. Please wait a minute and try again."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Something went wrong on our side.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsApiError"
+                },
+                "example": {
+                  "error": "Something went wrong. Please try again."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/agents/{agent_id}/conversations/{conversation_id}": {
+      "get": {
+        "summary": "Get a conversation",
+        "operationId": "getAgentConversation",
+        "description": "One conversation with its messages. A long one comes from the newest messages back.",
+        "parameters": [
+          {
+            "name": "agent_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The agent’s ID, from List agents.",
+            "example": "9b2f4c1e-6a7d-4e0b-8c35-1d2e3f4a5b6c"
+          },
+          {
+            "name": "conversation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The conversation’s ID, from List conversations.",
+            "example": "c41f2a6e-3b5d-4f7a-8e9c-0d1b2a3f4e5d"
+          },
+          {
+            "name": "channel",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "website",
+                "whatsapp",
+                "messenger",
+                "telegram",
+                "line",
+                "email",
+                "phone"
+              ],
+              "default": "website"
+            },
+            "description": "The channel it was listed under."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            },
+            "description": "How many messages to return."
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            },
+            "description": "How many of the newest messages to skip: the `next_offset` of the page before."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The conversation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentConversationResponse"
+                },
+                "example": {
+                  "conversation": {
+                    "id": "c41f2a6e-3b5d-4f7a-8e9c-0d1b2a3f4e5d",
+                    "channel": "website",
+                    "started_at": "2026-12-23T17:01:32.000Z",
+                    "last_message_at": "2026-12-23T17:02:11.000Z",
+                    "message_count": 4,
+                    "customer_message": "Do you have parking?",
+                    "agent_reply": "I don’t have that information. Please ask the studio.",
+                    "sentiment": "neutral",
+                    "contact": {
+                      "name": "Alex Example",
+                      "email": "alex@example.com",
+                      "phone": null
+                    },
+                    "country": "DE",
+                    "page_url": "https://example.com/contact",
+                    "voice_call": false,
+                    "test_chat": false,
+                    "paused_as_spam": false,
+                    "dashboard_url": "https://easy-peasy.ai/agents/9b2f4c1e-6a7d-4e0b-8c35-1d2e3f4a5b6c/conversations?conversation=c41f2a6e-3b5d-4f7a-8e9c-0d1b2a3f4e5d",
+                    "messages": [
+                      {
+                        "from": "customer",
+                        "text": "Do you have a class for beginners?",
+                        "at": "2026-12-23T17:01:32.000Z"
+                      },
+                      {
+                        "from": "agent",
+                        "text": "Yes. Beginners meets on Tuesday at 18:00, and your first class is free.",
+                        "at": "2026-12-23T17:01:36.000Z"
+                      },
+                      {
+                        "from": "customer",
+                        "text": "Do you have parking?",
+                        "at": "2026-12-23T17:02:07.000Z"
+                      },
+                      {
+                        "from": "agent",
+                        "text": "I don’t have that information. Please ask the studio.",
+                        "at": "2026-12-23T17:02:11.000Z",
+                        "revised_answer": "Yes. Parking behind the studio is free for two hours."
+                      }
+                    ],
+                    "next_offset": null,
+                    "older_messages_missing": false
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter the endpoint doesn’t take, or a value that can’t be used. The error says what fits.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsApiError"
+                },
+                "example": {
+                  "error": "limit must be a whole number from 1 to 200."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No API key, or an invalid one.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsApiError"
+                },
+                "example": {
+                  "error": "Invalid API key"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The API key has no agent access, or the account is blocked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsApiError"
+                },
+                "example": {
+                  "error": "This API key can’t read agents. Create a key with agent access in Settings → API/MCP.",
+                  "code": "insufficient_scope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such agent in your account, or no such conversation in this channel.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsApiError"
+                },
+                "example": {
+                  "error": "No such conversation in the website channel. Pass the channel it was listed under."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Wait a minute: `Retry-After` says how many seconds.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsApiError"
+                },
+                "example": {
+                  "error": "Too many requests. Please wait a minute and try again."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Something went wrong on our side.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsApiError"
+                },
+                "example": {
+                  "error": "Something went wrong. Please try again."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/agents/{agent_id}/leads": {
+      "get": {
+        "summary": "List leads",
+        "operationId": "listAgentLeads",
+        "description": "The contact details visitors gave an agent, newest first.",
+        "parameters": [
+          {
+            "name": "agent_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The agent’s ID, from List agents.",
+            "example": "9b2f4c1e-6a7d-4e0b-8c35-1d2e3f4a5b6c"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            },
+            "description": "How many to return."
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            },
+            "description": "Where to start: the `next_offset` of the page before."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of leads.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentLeadsListResponse"
+                },
+                "example": {
+                  "leads": [
+                    {
+                      "id": "41",
+                      "channel": "website",
+                      "conversation_id": "c41f2a6e-3b5d-4f7a-8e9c-0d1b2a3f4e5d",
+                      "form": null,
+                      "fields": {
+                        "name": "Alex Example",
+                        "email": "alex@example.com"
+                      },
+                      "collected_at": "2026-12-23T17:02:40.000Z"
+                    },
+                    {
+                      "id": "38",
+                      "channel": "website",
+                      "conversation_id": "e7b9d0c2-4a6f-4d8b-9c1e-2f3a4b5c6d7e",
+                      "form": "Join the waiting list",
+                      "fields": {
+                        "name": "Sam Example",
+                        "email": "sam@example.com",
+                        "Which class?": "Morning Flow"
+                      },
+                      "collected_at": "2026-12-22T08:14:02.000Z"
+                    }
+                  ],
+                  "total": 2,
+                  "next_offset": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter the endpoint doesn’t take, or a value that can’t be used. The error says what fits.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsApiError"
+                },
+                "example": {
+                  "error": "limit must be a whole number from 1 to 100."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No API key, or an invalid one.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsApiError"
+                },
+                "example": {
+                  "error": "Invalid API key"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The API key has no agent access, or the account is blocked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsApiError"
+                },
+                "example": {
+                  "error": "This API key can’t read agents. Create a key with agent access in Settings → API/MCP.",
+                  "code": "insufficient_scope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No agent with this ID in your account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsApiError"
+                },
+                "example": {
+                  "error": "Agent not found. GET /api/agents lists the agents of this account."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Wait a minute: `Retry-After` says how many seconds.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsApiError"
+                },
+                "example": {
+                  "error": "Too many requests. Please wait a minute and try again."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Something went wrong on our side.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsApiError"
+                },
+                "example": {
+                  "error": "Something went wrong. Please try again."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/agents/{agent_id}/suggestions": {
+      "get": {
+        "summary": "List suggestions",
+        "operationId": "listAgentSuggestions",
+        "description": "Questions visitors asked that an agent couldn’t answer, most asked first, and rules learned from your edits to its emails.",
+        "parameters": [
+          {
+            "name": "agent_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The agent’s ID, from List agents.",
+            "example": "9b2f4c1e-6a7d-4e0b-8c35-1d2e3f4a5b6c"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "open",
+                "approved"
+              ],
+              "default": "open"
+            },
+            "description": "`open` suggestions wait for your decision."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            },
+            "description": "How many to return."
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            },
+            "description": "Where to start: the `next_offset` of the page before."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of suggestions.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentSuggestionsListResponse"
+                },
+                "example": {
+                  "suggestions": [
+                    {
+                      "id": "88",
+                      "kind": "question",
+                      "status": "open",
+                      "question": "Is there parking at the studio?",
+                      "suggested_answer": null,
+                      "rule": null,
+                      "reason": null,
+                      "times_asked": 4,
+                      "last_seen_at": "2026-12-23T17:02:11.000Z",
+                      "examples": [
+                        {
+                          "channel": "website",
+                          "conversation_id": "c41f2a6e-3b5d-4f7a-8e9c-0d1b2a3f4e5d",
+                          "customer_message": "Do you have parking?",
+                          "agent_reply": "I don’t have that information. Please ask the studio.",
+                          "at": "2026-12-23T17:02:11.000Z"
+                        }
+                      ]
+                    }
+                  ],
+                  "total": 1,
+                  "next_offset": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter the endpoint doesn’t take, or a value that can’t be used. The error says what fits.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsApiError"
+                },
+                "example": {
+                  "error": "status must be one of: open, approved."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No API key, or an invalid one.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsApiError"
+                },
+                "example": {
+                  "error": "Invalid API key"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The API key has no agent access, or the account is blocked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsApiError"
+                },
+                "example": {
+                  "error": "This API key can’t read agents. Create a key with agent access in Settings → API/MCP.",
+                  "code": "insufficient_scope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No agent with this ID in your account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsApiError"
+                },
+                "example": {
+                  "error": "Agent not found. GET /api/agents lists the agents of this account."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Wait a minute: `Retry-After` says how many seconds.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsApiError"
+                },
+                "example": {
+                  "error": "Too many requests. Please wait a minute and try again."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Something went wrong on our side.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsApiError"
+                },
+                "example": {
+                  "error": "Something went wrong. Please try again."
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -4648,6 +6680,1446 @@
           "created_at": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "AgentSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The agent’s ID, which the other endpoints take as `agent_id`."
+          },
+          "name": {
+            "type": "string",
+            "description": "The agent’s name."
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "description": "What the agent is for, if its owner wrote that down."
+          },
+          "model": {
+            "type": "string",
+            "nullable": true,
+            "description": "The ID of the model that writes its answers."
+          },
+          "model_name": {
+            "type": "string",
+            "nullable": true,
+            "description": "The model’s name in the dashboard. `null` for some older models."
+          },
+          "public": {
+            "type": "boolean",
+            "description": "Whether the agent is publicly available. A private agent answers only in the Playground."
+          },
+          "owned_by_you": {
+            "type": "boolean",
+            "description": "`false` for an agent a teammate shares with your team."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When the agent was created."
+          },
+          "dashboard_url": {
+            "type": "string",
+            "description": "The agent’s page in the dashboard."
+          },
+          "activity": {
+            "type": "object",
+            "nullable": true,
+            "description": "Chats on your website and shareable link, and voice calls, without your own tests. Only with `include_activity`. `null` if it couldn’t be read.",
+            "properties": {
+              "conversations_last_7_days": {
+                "type": "integer",
+                "description": "Conversations in the last 7 days."
+              },
+              "conversations_previous_7_days": {
+                "type": "integer",
+                "description": "Conversations in the 7 days before that."
+              },
+              "last_conversation_at": {
+                "type": "string",
+                "format": "date-time",
+                "nullable": true,
+                "description": "When a visitor last wrote."
+              },
+              "counts_may_be_low": {
+                "type": "boolean",
+                "description": "`true` if the agent is so busy that not every conversation could be counted."
+              }
+            }
+          },
+          "knowledge": {
+            "type": "object",
+            "nullable": true,
+            "description": "How many knowledge sources the agent has. Only with `include_activity`. `null` if they couldn’t be read.",
+            "properties": {
+              "total": {
+                "type": "integer",
+                "description": "Knowledge sources in all."
+              },
+              "failed": {
+                "type": "integer",
+                "description": "Sources that couldn’t be learned."
+              },
+              "in_training": {
+                "type": "integer",
+                "description": "Sources that are being learned now."
+              }
+            }
+          },
+          "channels": {
+            "type": "array",
+            "nullable": true,
+            "description": "The connected channels besides your website. Only with `include_activity`. `null` if they couldn’t be read.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "channel": {
+                  "type": "string",
+                  "enum": [
+                    "whatsapp",
+                    "messenger",
+                    "telegram",
+                    "line",
+                    "slack",
+                    "gmail",
+                    "outlook",
+                    "email",
+                    "phone",
+                    "shopify"
+                  ],
+                  "description": "The channel."
+                },
+                "paused": {
+                  "type": "boolean",
+                  "description": "While a channel is paused, messages there get no reply."
+                }
+              }
+            }
+          }
+        }
+      },
+      "AgentsListResponse": {
+        "type": "object",
+        "properties": {
+          "agents": {
+            "type": "array",
+            "description": "Your agents, and the ones teammates share with your team.",
+            "items": {
+              "$ref": "#/components/schemas/AgentSummary"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "description": "How many there are in all."
+          },
+          "next_offset": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Where the next page starts: pass it as `offset`. `null` on the last page."
+          }
+        }
+      },
+      "Agent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The agent’s ID, which the other endpoints take as `agent_id`."
+          },
+          "name": {
+            "type": "string",
+            "description": "The agent’s name."
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "description": "What the agent is for, if its owner wrote that down."
+          },
+          "model": {
+            "type": "string",
+            "nullable": true,
+            "description": "The ID of the model that writes its answers."
+          },
+          "model_name": {
+            "type": "string",
+            "nullable": true,
+            "description": "The model’s name in the dashboard. `null` for some older models."
+          },
+          "public": {
+            "type": "boolean",
+            "description": "Whether the agent is publicly available. A private agent answers only in the Playground."
+          },
+          "owned_by_you": {
+            "type": "boolean",
+            "description": "`false` for an agent a teammate shares with your team."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When the agent was created."
+          },
+          "dashboard_url": {
+            "type": "string",
+            "description": "The agent’s page in the dashboard."
+          },
+          "activity": {
+            "type": "object",
+            "nullable": true,
+            "description": "Chats on your website and shareable link, and voice calls, without your own tests. `null` if it couldn’t be read.",
+            "properties": {
+              "conversations_last_7_days": {
+                "type": "integer",
+                "description": "Conversations in the last 7 days."
+              },
+              "conversations_previous_7_days": {
+                "type": "integer",
+                "description": "Conversations in the 7 days before that."
+              },
+              "last_conversation_at": {
+                "type": "string",
+                "format": "date-time",
+                "nullable": true,
+                "description": "When a visitor last wrote."
+              },
+              "counts_may_be_low": {
+                "type": "boolean",
+                "description": "`true` if the agent is so busy that not every conversation could be counted."
+              }
+            }
+          },
+          "knowledge": {
+            "type": "object",
+            "nullable": true,
+            "description": "How many knowledge sources the agent has. `null` if they couldn’t be read.",
+            "properties": {
+              "total": {
+                "type": "integer",
+                "description": "Knowledge sources in all."
+              },
+              "failed": {
+                "type": "integer",
+                "description": "Sources that couldn’t be learned."
+              },
+              "in_training": {
+                "type": "integer",
+                "description": "Sources that are being learned now."
+              }
+            }
+          },
+          "channels": {
+            "type": "array",
+            "nullable": true,
+            "description": "The connected channels besides your website. `null` if they couldn’t be read.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "channel": {
+                  "type": "string",
+                  "enum": [
+                    "whatsapp",
+                    "messenger",
+                    "telegram",
+                    "line",
+                    "slack",
+                    "gmail",
+                    "outlook",
+                    "email",
+                    "phone",
+                    "shopify"
+                  ],
+                  "description": "The channel."
+                },
+                "paused": {
+                  "type": "boolean",
+                  "description": "While a channel is paused, messages there get no reply."
+                }
+              }
+            }
+          },
+          "blocked": {
+            "type": "boolean",
+            "description": "Whether the agent is off and answers nobody, usually because the plan’s allowance ran out."
+          },
+          "shared_with_team": {
+            "type": "boolean",
+            "description": "Whether everyone on the owner’s team can use it."
+          },
+          "available_in_marky": {
+            "type": "boolean",
+            "description": "Whether it’s published to Marky."
+          },
+          "instructions": {
+            "type": "string",
+            "nullable": true,
+            "description": "The agent’s instructions, without the guardrails."
+          },
+          "guardrails": {
+            "type": "string",
+            "nullable": true,
+            "description": "What the agent must not do."
+          },
+          "temperature": {
+            "type": "number",
+            "nullable": true,
+            "description": "How much its answers vary: `0` varies least."
+          },
+          "uses_knowledge": {
+            "type": "boolean",
+            "description": "`true`: it looks for every answer in its knowledge, and answers only from that. `false`: it never looks at its knowledge."
+          },
+          "first_message": {
+            "type": "string",
+            "nullable": true,
+            "description": "The message visitors see first."
+          },
+          "starter_questions": {
+            "type": "array",
+            "description": "The suggested messages visitors can click.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "visitors_can_rate_replies": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "Whether visitors can rate answers with a thumbs up or down."
+          },
+          "lead_form": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "Whether the chat shows the lead form."
+          },
+          "allowed_domains": {
+            "type": "array",
+            "description": "The websites that can show its chat. An empty list allows all of them.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "actions": {
+            "type": "array",
+            "nullable": true,
+            "description": "What it can do during a chat. An action’s settings aren’t included, because they can hold keys. `null` if the list couldn’t be read.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "The action’s ID."
+                },
+                "name": {
+                  "type": "string",
+                  "description": "The action’s name."
+                },
+                "type": {
+                  "type": "string",
+                  "description": "The kind of action, such as `collect-data`, `custom-action`, or `google-calendar-action`."
+                },
+                "enabled": {
+                  "type": "boolean",
+                  "description": "Whether it’s turned on."
+                },
+                "needs_setup": {
+                  "type": "boolean",
+                  "description": "Whether it does nothing until it’s set up."
+                },
+                "instructions": {
+                  "type": "string",
+                  "nullable": true,
+                  "description": "When the agent should use it."
+                }
+              }
+            }
+          },
+          "protection": {
+            "type": "object",
+            "description": "Limits on who can chat and how much.",
+            "properties": {
+              "message_limit": {
+                "type": "object",
+                "nullable": true,
+                "description": "The message limit per visitor. `null` if it’s off.",
+                "properties": {
+                  "max_messages": {
+                    "type": "integer",
+                    "description": "How many messages a visitor can send in the time."
+                  },
+                  "per_seconds": {
+                    "type": "integer",
+                    "description": "The time in seconds."
+                  },
+                  "message": {
+                    "type": "string",
+                    "description": "What a visitor over the limit reads."
+                  }
+                }
+              },
+              "spam_detection": {
+                "type": "boolean",
+                "description": "Whether spam detection is on."
+              },
+              "blocked_ips": {
+                "type": "integer",
+                "description": "How many IP addresses and ranges are blocked."
+              },
+              "blocked_countries": {
+                "type": "array",
+                "description": "Blocked countries as two-letter codes.",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "conversation_retention": {
+            "type": "object",
+            "nullable": true,
+            "description": "Data retention: when old conversations are deleted automatically.",
+            "properties": {
+              "delete_after_days": {
+                "type": "integer",
+                "nullable": true,
+                "description": "How many days conversations are kept. `null` keeps them until you delete them."
+              },
+              "includes_leads": {
+                "type": "boolean",
+                "description": "Whether their leads are deleted too."
+              }
+            }
+          },
+          "chat_url": {
+            "type": "string",
+            "nullable": true,
+            "description": "The agent’s shareable chat page. `null` for a private agent."
+          }
+        }
+      },
+      "AgentResponse": {
+        "type": "object",
+        "properties": {
+          "agent": {
+            "$ref": "#/components/schemas/Agent"
+          }
+        }
+      },
+      "AgentHealthResponse": {
+        "type": "object",
+        "properties": {
+          "health": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "good",
+                  "needs_attention",
+                  "off"
+                ],
+                "description": "`good`: nothing important to fix. `needs_attention`: at least one `high` or `medium` issue. `off`: the agent answers nobody."
+              },
+              "issues": {
+                "type": "array",
+                "description": "What to fix, worst first. Empty when there’s nothing.",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "description": "What’s wrong, as a fixed code. New codes can be added."
+                    },
+                    "severity": {
+                      "type": "string",
+                      "enum": [
+                        "critical",
+                        "high",
+                        "medium",
+                        "low"
+                      ],
+                      "description": "How much it matters."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "What’s wrong, in a sentence."
+                    },
+                    "fix": {
+                      "type": "string",
+                      "description": "What to do about it."
+                    },
+                    "url": {
+                      "type": "string",
+                      "description": "The dashboard page to do it on."
+                    },
+                    "count": {
+                      "type": "integer",
+                      "description": "How many there are, where it can be counted."
+                    },
+                    "examples": {
+                      "type": "array",
+                      "description": "Up to five of them, where they have names.",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              },
+              "not_checked": {
+                "type": "array",
+                "description": "Parts that couldn’t be read this time. No issue about them doesn’t mean they’re fine.",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "activity": {
+                "type": "object",
+                "nullable": true,
+                "description": "Chats on your website and shareable link, and voice calls, without your own tests. `null` if it couldn’t be read.",
+                "properties": {
+                  "conversations_last_7_days": {
+                    "type": "integer",
+                    "description": "Conversations in the last 7 days."
+                  },
+                  "conversations_previous_7_days": {
+                    "type": "integer",
+                    "description": "Conversations in the 7 days before that."
+                  },
+                  "last_conversation_at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "nullable": true,
+                    "description": "When a visitor last wrote."
+                  },
+                  "counts_may_be_low": {
+                    "type": "boolean",
+                    "description": "`true` if the agent is so busy that not every conversation could be counted."
+                  }
+                }
+              },
+              "ratings_last_30_days": {
+                "type": "object",
+                "nullable": true,
+                "description": "Visitors’ ratings. `null` if they couldn’t be read.",
+                "properties": {
+                  "up": {
+                    "type": "integer",
+                    "description": "Answers rated as helpful."
+                  },
+                  "down": {
+                    "type": "integer",
+                    "description": "Answers rated as not helpful."
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "AgentAnalyticsResponse": {
+        "type": "object",
+        "properties": {
+          "analytics": {
+            "type": "object",
+            "properties": {
+              "period": {
+                "type": "object",
+                "description": "The days these numbers cover.",
+                "properties": {
+                  "start": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "First day."
+                  },
+                  "end": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "Last day, included."
+                  },
+                  "days": {
+                    "type": "integer",
+                    "description": "Number of days."
+                  },
+                  "timezone": {
+                    "type": "string",
+                    "description": "The time zone the days are counted in."
+                  }
+                }
+              },
+              "previous_period": {
+                "type": "object",
+                "description": "The same number of days right before.",
+                "properties": {
+                  "start": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "First day."
+                  },
+                  "end": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "Last day, included."
+                  }
+                }
+              },
+              "channels_counted": {
+                "type": "array",
+                "description": "The channels in these numbers. Other channels, such as WhatsApp and email, aren’t counted.",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "totals": {
+                "type": "object",
+                "properties": {
+                  "conversations": {
+                    "type": "integer",
+                    "description": "Conversations with at least one message in the period."
+                  },
+                  "customer_messages": {
+                    "type": "integer",
+                    "description": "Messages visitors sent."
+                  },
+                  "voice_calls": {
+                    "type": "integer",
+                    "description": "Voice calls in the chat."
+                  },
+                  "voice_minutes": {
+                    "type": "number",
+                    "description": "Minutes those voice calls lasted."
+                  },
+                  "phone_calls": {
+                    "type": "integer",
+                    "description": "Phone calls."
+                  },
+                  "thumbs_up": {
+                    "type": "integer",
+                    "description": "Answers visitors rated as helpful."
+                  },
+                  "thumbs_down": {
+                    "type": "integer",
+                    "description": "Answers visitors rated as not helpful."
+                  },
+                  "sentiment": {
+                    "type": "object",
+                    "description": "Conversations by mood.",
+                    "properties": {
+                      "positive": {
+                        "type": "integer",
+                        "description": "Positive conversations."
+                      },
+                      "neutral": {
+                        "type": "integer",
+                        "description": "Neutral conversations."
+                      },
+                      "negative": {
+                        "type": "integer",
+                        "description": "Negative conversations."
+                      },
+                      "not_analyzed": {
+                        "type": "integer",
+                        "description": "Conversations whose mood hasn’t been analyzed."
+                      }
+                    }
+                  }
+                },
+                "description": "The period in numbers."
+              },
+              "previous_totals": {
+                "type": "object",
+                "properties": {
+                  "conversations": {
+                    "type": "integer",
+                    "description": "Conversations with at least one message in the period."
+                  },
+                  "customer_messages": {
+                    "type": "integer",
+                    "description": "Messages visitors sent."
+                  },
+                  "voice_calls": {
+                    "type": "integer",
+                    "description": "Voice calls in the chat."
+                  },
+                  "voice_minutes": {
+                    "type": "number",
+                    "description": "Minutes those voice calls lasted."
+                  },
+                  "phone_calls": {
+                    "type": "integer",
+                    "description": "Phone calls."
+                  },
+                  "thumbs_up": {
+                    "type": "integer",
+                    "description": "Answers visitors rated as helpful."
+                  },
+                  "thumbs_down": {
+                    "type": "integer",
+                    "description": "Answers visitors rated as not helpful."
+                  },
+                  "sentiment": {
+                    "type": "object",
+                    "description": "Conversations by mood.",
+                    "properties": {
+                      "positive": {
+                        "type": "integer",
+                        "description": "Positive conversations."
+                      },
+                      "neutral": {
+                        "type": "integer",
+                        "description": "Neutral conversations."
+                      },
+                      "negative": {
+                        "type": "integer",
+                        "description": "Negative conversations."
+                      },
+                      "not_analyzed": {
+                        "type": "integer",
+                        "description": "Conversations whose mood hasn’t been analyzed."
+                      }
+                    }
+                  }
+                },
+                "description": "The same for `previous_period`."
+              },
+              "conversations_change": {
+                "type": "number",
+                "nullable": true,
+                "description": "Change in conversations from the previous period: `0.25` is 25% more. `null` if there were none before."
+              },
+              "helpful_share": {
+                "type": "number",
+                "nullable": true,
+                "description": "The share of rated answers marked as helpful, from `0` to `1`. `null` without ratings."
+              },
+              "visitors_can_rate_replies": {
+                "type": "boolean",
+                "nullable": true,
+                "description": "Whether visitors can rate answers."
+              },
+              "daily": {
+                "type": "array",
+                "description": "One entry per day, in order.",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "date": {
+                      "type": "string",
+                      "format": "date",
+                      "description": "The day."
+                    },
+                    "conversations": {
+                      "type": "integer",
+                      "description": "Conversations."
+                    },
+                    "customer_messages": {
+                      "type": "integer",
+                      "description": "Messages visitors sent."
+                    },
+                    "voice_calls": {
+                      "type": "integer",
+                      "description": "Voice calls."
+                    },
+                    "phone_calls": {
+                      "type": "integer",
+                      "description": "Phone calls."
+                    }
+                  }
+                }
+              },
+              "top_countries": {
+                "type": "array",
+                "description": "Where visitors were, most conversations first.",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "country": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "Two-letter code. `null` if unknown."
+                    },
+                    "conversations": {
+                      "type": "integer",
+                      "description": "Conversations."
+                    }
+                  }
+                }
+              },
+              "top_pages": {
+                "type": "array",
+                "description": "The pages conversations started on, most first.",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "page": {
+                      "type": "string",
+                      "description": "The page without `https://`."
+                    },
+                    "url": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "Its address."
+                    },
+                    "conversations": {
+                      "type": "integer",
+                      "description": "Conversations."
+                    }
+                  }
+                }
+              },
+              "test_chats": {
+                "type": "object",
+                "description": "Your own tests, from the Playground and the Preview page.",
+                "properties": {
+                  "conversations": {
+                    "type": "integer",
+                    "description": "Your own test conversations in the period."
+                  },
+                  "included": {
+                    "type": "boolean",
+                    "description": "Whether the numbers include them."
+                  }
+                }
+              },
+              "counts_may_be_low": {
+                "type": "boolean",
+                "description": "`true` if the agent is so busy that not everything could be counted. Ask for a shorter period."
+              }
+            }
+          }
+        }
+      },
+      "AgentKnowledgeListResponse": {
+        "type": "object",
+        "properties": {
+          "sources": {
+            "type": "array",
+            "description": "The agent’s knowledge, newest first.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "The source’s ID, which Get a knowledge source takes as `source_id`."
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "website",
+                    "file",
+                    "text",
+                    "qna",
+                    "youtube",
+                    "cloud"
+                  ],
+                  "description": "What it was learned from. `qna` is a question with its answer, and `cloud` is a file or folder from Google Drive or OneDrive."
+                },
+                "title": {
+                  "type": "string",
+                  "nullable": true,
+                  "description": "The page’s path, the file’s name, the question, or the start of the text."
+                },
+                "detail": {
+                  "type": "string",
+                  "nullable": true,
+                  "description": "More about it, such as the answer to a question."
+                },
+                "url": {
+                  "type": "string",
+                  "nullable": true,
+                  "description": "The address of a page or video. Uploaded files have none."
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "trained",
+                    "training",
+                    "failed",
+                    "stuck"
+                  ],
+                  "description": "`trained`: the agent knows it. `training`: being learned now. `failed`: couldn’t be learned. `stuck`: stopped partway, and won’t finish without being added again."
+                },
+                "failure_reason": {
+                  "type": "string",
+                  "nullable": true,
+                  "description": "Why it failed, such as `not_found`, `blocked`, or `empty`. `null` if it didn’t fail or the reason isn’t known."
+                },
+                "characters": {
+                  "type": "integer",
+                  "nullable": true,
+                  "description": "How much text was learned."
+                },
+                "almost_empty": {
+                  "type": "boolean",
+                  "description": "Whether the page had almost no text to learn."
+                },
+                "added_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "nullable": true,
+                  "description": "When it was added."
+                },
+                "content": {
+                  "type": "string",
+                  "nullable": true,
+                  "description": "Only with `include_content`: the text, or the question and answer, up to 4,000 characters. `null` for other types."
+                },
+                "content_cut": {
+                  "type": "boolean",
+                  "description": "Only with `include_content`: whether there’s more. Get a knowledge source has all of it."
+                }
+              }
+            }
+          },
+          "total": {
+            "type": "integer",
+            "description": "How many there are in all."
+          },
+          "next_offset": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Where the next page starts: pass it as `offset`. `null` on the last page."
+          }
+        }
+      },
+      "AgentKnowledgeSourceResponse": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "The source’s ID, which Get a knowledge source takes as `source_id`."
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "website",
+                  "file",
+                  "text",
+                  "qna",
+                  "youtube",
+                  "cloud"
+                ],
+                "description": "What it was learned from. `qna` is a question with its answer, and `cloud` is a file or folder from Google Drive or OneDrive."
+              },
+              "title": {
+                "type": "string",
+                "nullable": true,
+                "description": "The page’s path, the file’s name, the question, or the start of the text."
+              },
+              "detail": {
+                "type": "string",
+                "nullable": true,
+                "description": "More about it, such as the answer to a question."
+              },
+              "url": {
+                "type": "string",
+                "nullable": true,
+                "description": "The address of a page or video. Uploaded files have none."
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "trained",
+                  "training",
+                  "failed",
+                  "stuck"
+                ],
+                "description": "`trained`: the agent knows it. `training`: being learned now. `failed`: couldn’t be learned. `stuck`: stopped partway, and won’t finish without being added again."
+              },
+              "failure_reason": {
+                "type": "string",
+                "nullable": true,
+                "description": "Why it failed, such as `not_found`, `blocked`, or `empty`. `null` if it didn’t fail or the reason isn’t known."
+              },
+              "characters": {
+                "type": "integer",
+                "nullable": true,
+                "description": "How much text was learned."
+              },
+              "almost_empty": {
+                "type": "boolean",
+                "description": "Whether the page had almost no text to learn."
+              },
+              "added_at": {
+                "type": "string",
+                "format": "date-time",
+                "nullable": true,
+                "description": "When it was added."
+              },
+              "content": {
+                "type": "string",
+                "description": "For `text` and `qna`: the text, up to 50,000 characters at a time."
+              },
+              "total_characters": {
+                "type": "integer",
+                "description": "For `text` and `qna`: how long the text is."
+              },
+              "passages": {
+                "type": "array",
+                "description": "For other types: the passages the agent learned, 50 at a time.",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "total_passages": {
+                "type": "integer",
+                "description": "For other types: how many passages there are."
+              },
+              "next_offset": {
+                "type": "integer",
+                "nullable": true,
+                "description": "Where the next part starts: pass it as `offset`. `null` at the end."
+              }
+            }
+          }
+        }
+      },
+      "AgentConversation": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The conversation’s ID, which Get a conversation takes as `conversation_id`. A UUID for the website channel."
+          },
+          "channel": {
+            "type": "string",
+            "description": "The channel it took place in."
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When it started. `null` if that isn’t known."
+          },
+          "last_message_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When the last message was sent."
+          },
+          "message_count": {
+            "type": "integer",
+            "nullable": true,
+            "description": "How many messages it has. `null` where the channel doesn’t count them."
+          },
+          "customer_message": {
+            "type": "string",
+            "nullable": true,
+            "description": "The visitor’s message of the last exchange, up to 300 characters."
+          },
+          "agent_reply": {
+            "type": "string",
+            "nullable": true,
+            "description": "The agent’s reply in the last exchange, up to 300 characters."
+          },
+          "sentiment": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "positive",
+              "neutral",
+              "negative",
+              null
+            ],
+            "description": "The mood of the conversation. `null` until it’s been analyzed."
+          },
+          "contact": {
+            "type": "object",
+            "nullable": true,
+            "description": "What the visitor shared about themselves. `null` if they shared nothing.",
+            "properties": {
+              "name": {
+                "type": "string",
+                "nullable": true,
+                "description": "Name."
+              },
+              "email": {
+                "type": "string",
+                "nullable": true,
+                "description": "Email address."
+              },
+              "phone": {
+                "type": "string",
+                "nullable": true,
+                "description": "Phone number."
+              }
+            }
+          },
+          "country": {
+            "type": "string",
+            "nullable": true,
+            "description": "The visitor’s country as a two-letter code, such as `DE`."
+          },
+          "page_url": {
+            "type": "string",
+            "nullable": true,
+            "description": "The page the visitor was on when the conversation started."
+          },
+          "voice_call": {
+            "type": "boolean",
+            "description": "Whether the conversation includes a voice call."
+          },
+          "test_chat": {
+            "type": "boolean",
+            "description": "Whether it’s your own test, from the Playground or the Preview page."
+          },
+          "paused_as_spam": {
+            "type": "boolean",
+            "description": "Whether spam detection paused it."
+          },
+          "dashboard_url": {
+            "type": "string",
+            "description": "The conversation in the dashboard."
+          }
+        }
+      },
+      "AgentConversationsListResponse": {
+        "type": "object",
+        "properties": {
+          "channel": {
+            "type": "string",
+            "description": "The channel you asked for."
+          },
+          "conversations": {
+            "type": "array",
+            "description": "Newest first.",
+            "items": {
+              "$ref": "#/components/schemas/AgentConversation"
+            }
+          },
+          "next_offset": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Where the next page starts: pass it as `offset`. `null` on the last page."
+          }
+        }
+      },
+      "AgentConversationResponse": {
+        "type": "object",
+        "properties": {
+          "conversation": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "The conversation’s ID, which Get a conversation takes as `conversation_id`. A UUID for the website channel."
+              },
+              "channel": {
+                "type": "string",
+                "description": "The channel it took place in."
+              },
+              "started_at": {
+                "type": "string",
+                "format": "date-time",
+                "nullable": true,
+                "description": "When it started. `null` if that isn’t known."
+              },
+              "last_message_at": {
+                "type": "string",
+                "format": "date-time",
+                "nullable": true,
+                "description": "When the last message was sent."
+              },
+              "message_count": {
+                "type": "integer",
+                "nullable": true,
+                "description": "How many messages it has. `null` where the channel doesn’t count them."
+              },
+              "customer_message": {
+                "type": "string",
+                "nullable": true,
+                "description": "The visitor’s message of the last exchange, up to 300 characters."
+              },
+              "agent_reply": {
+                "type": "string",
+                "nullable": true,
+                "description": "The agent’s reply in the last exchange, up to 300 characters."
+              },
+              "sentiment": {
+                "type": "string",
+                "nullable": true,
+                "enum": [
+                  "positive",
+                  "neutral",
+                  "negative",
+                  null
+                ],
+                "description": "The mood of the conversation. `null` until it’s been analyzed."
+              },
+              "contact": {
+                "type": "object",
+                "nullable": true,
+                "description": "What the visitor shared about themselves. `null` if they shared nothing.",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "nullable": true,
+                    "description": "Name."
+                  },
+                  "email": {
+                    "type": "string",
+                    "nullable": true,
+                    "description": "Email address."
+                  },
+                  "phone": {
+                    "type": "string",
+                    "nullable": true,
+                    "description": "Phone number."
+                  }
+                }
+              },
+              "country": {
+                "type": "string",
+                "nullable": true,
+                "description": "The visitor’s country as a two-letter code, such as `DE`."
+              },
+              "page_url": {
+                "type": "string",
+                "nullable": true,
+                "description": "The page the visitor was on when the conversation started."
+              },
+              "voice_call": {
+                "type": "boolean",
+                "description": "Whether the conversation includes a voice call."
+              },
+              "test_chat": {
+                "type": "boolean",
+                "description": "Whether it’s your own test, from the Playground or the Preview page."
+              },
+              "paused_as_spam": {
+                "type": "boolean",
+                "description": "Whether spam detection paused it."
+              },
+              "dashboard_url": {
+                "type": "string",
+                "description": "The conversation in the dashboard."
+              },
+              "messages": {
+                "type": "array",
+                "description": "The messages in the order they were written. The first page holds the newest ones.",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "from": {
+                      "type": "string",
+                      "enum": [
+                        "customer",
+                        "agent"
+                      ],
+                      "description": "Who wrote it."
+                    },
+                    "text": {
+                      "type": "string",
+                      "description": "The message."
+                    },
+                    "at": {
+                      "type": "string",
+                      "format": "date-time",
+                      "nullable": true,
+                      "description": "When it was sent."
+                    },
+                    "revised_answer": {
+                      "type": "string",
+                      "description": "The better answer you saved with **Revise answer**. Left out if there’s none."
+                    },
+                    "voice_call": {
+                      "type": "boolean",
+                      "description": "`true` if it was part of a voice call. Left out otherwise."
+                    }
+                  }
+                }
+              },
+              "next_offset": {
+                "type": "integer",
+                "nullable": true,
+                "description": "Pass it as `offset` to get older messages. `null` when there are none."
+              },
+              "older_messages_missing": {
+                "type": "boolean",
+                "description": "`true` if the conversation is so long that its first messages can’t be read."
+              }
+            }
+          }
+        }
+      },
+      "AgentLeadsListResponse": {
+        "type": "object",
+        "properties": {
+          "leads": {
+            "type": "array",
+            "description": "Newest first.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "The lead’s ID."
+                },
+                "channel": {
+                  "type": "string",
+                  "nullable": true,
+                  "description": "The channel it was collected in. `null` if that isn’t known."
+                },
+                "conversation_id": {
+                  "type": "string",
+                  "nullable": true,
+                  "description": "The conversation it was collected in. Pass it to Get a conversation together with `channel`. `null` if that isn’t known."
+                },
+                "form": {
+                  "type": "string",
+                  "nullable": true,
+                  "description": "The title of the form or action that asked. `null` for the lead form."
+                },
+                "fields": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "description": "What the visitor filled in, by the name of the field. Empty fields are left out."
+                },
+                "collected_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "nullable": true,
+                  "description": "When."
+                }
+              }
+            }
+          },
+          "total": {
+            "type": "integer",
+            "description": "How many there are in all."
+          },
+          "next_offset": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Where the next page starts: pass it as `offset`. `null` on the last page."
+          }
+        }
+      },
+      "AgentSuggestionsListResponse": {
+        "type": "object",
+        "properties": {
+          "suggestions": {
+            "type": "array",
+            "description": "Most asked first.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "The suggestion’s ID."
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "question",
+                    "rule"
+                  ],
+                  "description": "`question`: a question the agent couldn’t answer. `rule`: a rule learned from your edits to its emails."
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "open",
+                    "approved"
+                  ],
+                  "description": "`open` until you decide."
+                },
+                "question": {
+                  "type": "string",
+                  "nullable": true,
+                  "description": "The question."
+                },
+                "suggested_answer": {
+                  "type": "string",
+                  "nullable": true,
+                  "description": "An answer to start from, if there is one."
+                },
+                "rule": {
+                  "type": "string",
+                  "nullable": true,
+                  "description": "The rule."
+                },
+                "reason": {
+                  "type": "string",
+                  "nullable": true,
+                  "description": "Why it was suggested."
+                },
+                "times_asked": {
+                  "type": "integer",
+                  "description": "How often it came up."
+                },
+                "last_seen_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "nullable": true,
+                  "description": "When it last came up."
+                },
+                "examples": {
+                  "type": "array",
+                  "description": "Real conversations it comes from.",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "channel": {
+                        "type": "string",
+                        "description": "The channel it was asked in."
+                      },
+                      "conversation_id": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "The conversation it comes from. Pass it to Get a conversation together with `channel`. `null` for emails."
+                      },
+                      "customer_message": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "What the visitor wrote."
+                      },
+                      "agent_reply": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "What the agent answered."
+                      },
+                      "at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true,
+                        "description": "When."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "total": {
+            "type": "integer",
+            "description": "How many there are in all."
+          },
+          "next_offset": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Where the next page starts: pass it as `offset`. `null` on the last page."
+          }
+        }
+      },
+      "AgentsApiError": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "What went wrong, in a sentence."
+          },
+          "code": {
+            "type": "string",
+            "description": "`insufficient_scope` when the API key has no agent access. Left out otherwise."
           }
         }
       }

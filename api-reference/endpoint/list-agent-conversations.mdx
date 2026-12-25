@@ -1,0 +1,15 @@
+---
+title: 'List conversations'
+openapi: 'GET /api/agents/{agent_id}/conversations'
+---
+
+Your key needs [agent access](/api-reference/agents#get-a-key-that-can-read-agents). This request finds website conversations of the last 30 days in which a visitor rated an answer as not helpful:
+
+```bash
+curl "https://easy-peasy.ai/api/agents/YOUR_AGENT_ID/conversations?since=30d&rating=down" \
+  -H "x-api-key: YOUR_API_KEY"
+```
+
+- `website` is the default channel. It includes your shareable link and voice calls. For the others, set `channel`.
+- The filters work for the `website` channel only. With another channel they return an error.
+- Each conversation shows its last exchange. For all of its messages, use [Get a conversation](/api-reference/endpoint/get-agent-conversation).
