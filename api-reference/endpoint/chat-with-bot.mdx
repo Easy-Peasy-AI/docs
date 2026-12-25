@@ -6,12 +6,12 @@ openapi: 'POST /bot/{public_url}/api'
 Send a message to an [agent](/agents/overview) you built in the dashboard and get its answer. Agents were called Bots, which is why the path starts with `/bot`.
 
 <Note>
-  The Agents API uses a **different base URL** (`https://bots.easy-peasy.ai`) but the **same API key** as all other Easy-Peasy.AI endpoints.
+  This endpoint uses a **different base URL** (`https://bots.easy-peasy.ai`) but the **same API key** as all other Easy-Peasy.AI endpoints. To read an agent's setup, conversations, leads, and analytics, use the [Agents API](/api-reference/agents).
 </Note>
 
 ## Find your agent's ID
 
-`public_url` is your agent's ID. In the dashboard, open your agent and go to **Channels** > **Chat bubble** > **Manage** and copy **Your Agent ID**, or open **Integrations** > **REST API** to see the full endpoint with example code.
+`public_url` is your agent's ID. In the dashboard, open your agent and go to **Channels** > **Chat bubble** > **Manage** and copy **Your Agent ID**, or open **Integrations** > **REST API** to see the full endpoint with example code. [List agents](/api-reference/endpoint/list-agents) returns it as `id`.
 
 ## Streaming
 

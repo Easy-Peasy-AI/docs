@@ -289,6 +289,17 @@
           {
             "group": "Agents",
             "pages": [
+              "api-reference/agents",
+              "api-reference/endpoint/list-agents",
+              "api-reference/endpoint/get-agent",
+              "api-reference/endpoint/check-agent",
+              "api-reference/endpoint/get-agent-analytics",
+              "api-reference/endpoint/list-agent-conversations",
+              "api-reference/endpoint/get-agent-conversation",
+              "api-reference/endpoint/list-agent-leads",
+              "api-reference/endpoint/list-agent-knowledge",
+              "api-reference/endpoint/get-agent-knowledge",
+              "api-reference/endpoint/list-agent-suggestions",
               "api-reference/endpoint/chat-with-bot"
             ]
           }

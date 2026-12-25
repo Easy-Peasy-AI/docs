@@ -1,0 +1,18 @@
+---
+title: 'Get a knowledge source'
+openapi: 'GET /api/agents/{agent_id}/knowledge/{source_id}'
+---
+
+Use it to find out why an agent answers the way it does. Your key needs [agent access](/api-reference/agents#get-a-key-that-can-read-agents).
+
+```bash
+curl https://easy-peasy.ai/api/agents/YOUR_AGENT_ID/knowledge/SOURCE_ID \
+  -H "x-api-key: YOUR_API_KEY"
+```
+
+| `type` | What you get |
+| --- | --- |
+| `text`, `qna` | `content`: the text as you wrote it, 50,000 characters at a time |
+| `website`, `file`, `youtube`, `cloud` | `passages`: the pieces the agent learned and searches when it answers, 50 at a time |
+
+To read on, pass `next_offset` as `offset`.

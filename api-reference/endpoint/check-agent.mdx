@@ -1,0 +1,38 @@
+---
+title: 'Check an agent'
+openapi: 'GET /api/agents/{agent_id}/health'
+---
+
+Each issue links to the dashboard page where you fix it. Your key needs [agent access](/api-reference/agents#get-a-key-that-can-read-agents).
+
+```bash
+curl https://easy-peasy.ai/api/agents/YOUR_AGENT_ID/health \
+  -H "x-api-key: YOUR_API_KEY"
+```
+
+To get a message when something breaks, call it once a day and look at `status`.
+
+## Issues
+
+| `code` | What it means |
+| --- | --- |
+| `blocked` | The agent is off and answers nobody, usually because the plan's words or messages for the month ran out |
+| `channel_paused` | A connected channel is paused, so messages there get no reply |
+| `no_knowledge` | The agent has no knowledge sources |
+| `knowledge_not_used` | It has knowledge, but it's [set to never look at it](/agents/settings#answer-only-from-knowledge) |
+| `knowledge_failed` | Some sources couldn't be learned |
+| `knowledge_stuck` | Some sources stopped partway and won't finish |
+| `pages_almost_empty` | Some website pages had almost no text to learn |
+| `no_instructions` | The agent has no instructions |
+| `instructions_cut` | The instructions are longer than the Free plan uses, so the end is left out |
+| `starter_questions_unanswered` | It suggests questions to visitors that its knowledge doesn't answer |
+| `unanswered_questions` | Visitors asked questions it couldn't answer. [List suggestions](/api-reference/endpoint/list-agent-suggestions) has them |
+| `rules_to_review` | Rules learned from your edits to its emails wait for your decision |
+| `action_needs_setup` | An action is on, but it does nothing until you set it up |
+| `thumbs_down` | Visitors rated answers as not helpful in the last 30 days |
+| `older_model` | It runs on a model that new agents can't choose anymore |
+| `not_public` | It isn't public and has no connected channel, so visitors can't reach it |
+
+New codes can be added, so show `title` and `fix` for a code you don't know.
+
+`not_checked` names parts that couldn't be read this time. Ask again later before you report that everything is fine.

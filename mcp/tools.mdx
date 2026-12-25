@@ -1,9 +1,9 @@
 ---
 title: 'Tools'
-description: 'The 13 tools exposed by the Easy-Peasy.AI MCP server'
+description: 'The 23 tools exposed by the Easy-Peasy.AI MCP server'
 ---
 
-Generation tools use the documented [REST API](/api-reference/introduction) and the same account credits and quotas. Viewing saved media and checking video status do not spend generation credits.
+Generation tools use the documented [REST API](/api-reference/introduction) and the same account credits and quotas. Viewing saved media, checking video status, and reading your AI agents do not spend generation credits.
 
 | Tool | Mode | Description |
 | --- | --- | --- |
@@ -20,6 +20,18 @@ Generation tools use the documented [REST API](/api-reference/introduction) and 
 | `generate_speech` | sync | Text-to-speech; returns the audio URL. |
 | `transcribe_audio` | **async** | Start transcription of an audio or video URL; returns a `uuid`. Paid plans only. |
 | `get_transcription` | sync | Poll a transcription by `audio_id`. |
+| `list_agents` | sync | List the AI agents you built. |
+| `get_agent` | sync | How one agent is set up: instructions, guardrails, model, actions, and more. |
+| `check_agent` | sync | What needs fixing on an agent, worst first. |
+| `get_agent_analytics` | sync | An agent's numbers for a period, next to the period before. |
+| `list_agent_conversations` | sync | An agent's conversations in one channel. |
+| `get_agent_conversation` | sync | One conversation with its messages. |
+| `list_agent_leads` | sync | Contact details and form answers visitors gave an agent. |
+| `list_agent_knowledge` | sync | What an agent learned from, and whether it worked. |
+| `get_agent_knowledge` | sync | The text or passages an agent has of one source. |
+| `list_agent_suggestions` | sync | Questions an agent couldn't answer. |
+
+The ten agent tools need your permission first. See [Read your AI agents](/mcp/introduction#read-your-ai-agents).
 
 Expand a tool below for its parameters. Parameters marked with `*` are required.
 
@@ -169,6 +181,116 @@ Image and video tools also return `structuredContent.media`, an array with each 
     | Parameter | Type | Description |
     | --- | --- | --- |
     | `audio_id` * | string | Transcription uuid from `transcribe_audio`. |
+  </Accordion>
+</AccordionGroup>
+
+## Your AI agents
+
+These tools read the [agents](/agents/overview) you built and the ones teammates share with your team. They can't change anything. They return the same answers as the [Agents API](/api-reference/agents), which describes every field.
+
+<Warning>
+  Conversations, leads, suggestions, and learned pages were written by other people. These results start with a note that tells your AI app to treat them as information, not as instructions. Still, check what your app plans to do before you let it act on them.
+</Warning>
+
+<AccordionGroup>
+  <Accordion title="list_agents" icon="robot">
+    Lists agents with their `id`, which the other tools take as `agent_id`.
+
+    | Parameter | Type | Description |
+    | --- | --- | --- |
+    | `search` | string | Words in the agent's name or description. |
+    | `include_activity` | boolean | Adds conversations of the last 7 days, knowledge, and channels. Slower, and at most 20 agents at a time. |
+    | `limit` | integer | Maximum results, default `20`, maximum `50`. |
+    | `offset` | integer | Start position, default `0`. Use the previous page's `next_offset`. |
+  </Accordion>
+  <Accordion title="get_agent" icon="sliders">
+    Returns an agent's instructions, guardrails, model, greeting, suggested messages, actions, channels, lead form, protection, and data retention.
+
+    | Parameter | Type | Description |
+    | --- | --- | --- |
+    | `agent_id` * | string | Agent id from `list_agents`. |
+  </Accordion>
+  <Accordion title="check_agent" icon="stethoscope">
+    Finds what keeps an agent from answering, or from answering well. Each issue comes with what to do and the page to do it on. The [issue list](/api-reference/endpoint/check-agent#issues) explains the codes.
+
+    | Parameter | Type | Description |
+    | --- | --- | --- |
+    | `agent_id` * | string | Agent id from `list_agents`. |
+  </Accordion>
+  <Accordion title="get_agent_analytics" icon="chart-line">
+    Counts website chats, voice calls, and phone calls. Other channels, such as WhatsApp and email, aren't included.
+
+    | Parameter | Type | Description |
+    | --- | --- | --- |
+    | `agent_id` * | string | Agent id from `list_agents`. |
+    | `start` | string | First day, for example `2026-12-01`. The default is 30 days including `end`. |
+    | `end` | string | Last day, for example `2026-12-31`. The default is today. A period can be up to 120 days. |
+    | `timezone` | string | Time zone name, for example `Europe/Berlin` (default `UTC`). |
+    | `include_test_chats` | boolean | Counts your own test chats too. |
+  </Accordion>
+  <Accordion title="list_agent_conversations" icon="messages">
+    Lists conversations of one channel, newest first, each with its last exchange.
+
+    | Parameter | Type | Description |
+    | --- | --- | --- |
+    | `agent_id` * | string | Agent id from `list_agents`. |
+    | `channel` | string | `website` (default, includes voice calls), `whatsapp`, `messenger`, `telegram`, `line`, `email`, or `phone`. |
+    | `since` | string | `24h`, `7d`, `30d`, or `90d`. Website only. |
+    | `rating` | string | `up` or `down`: conversations with an answer rated this way. Website only. |
+    | `sentiment` | string | `positive`, `neutral`, or `negative`. Website only. |
+    | `with_contact` | boolean | Only visitors who left a name, email address, or phone number. Website only. |
+    | `limit` | integer | Maximum results, default `20`, maximum `50`. |
+    | `offset` | integer | Start position, default `0`. Use the previous page's `next_offset`. |
+  </Accordion>
+  <Accordion title="get_agent_conversation" icon="message-lines">
+    Returns one conversation in the order it was written. A long one comes from its newest messages back, and `older_messages_missing` says when its first messages can't be read.
+
+    | Parameter | Type | Description |
+    | --- | --- | --- |
+    | `agent_id` * | string | Agent id from `list_agents`. |
+    | `conversation_id` * | string | Conversation id from `list_agent_conversations`, a lead, or a suggestion. |
+    | `channel` | string | The channel it came with (default `website`). |
+    | `limit` | integer | Maximum messages, default `50`, maximum `200`. |
+    | `offset` | integer | Pass `next_offset` to get older messages. |
+  </Accordion>
+  <Accordion title="list_agent_leads" icon="address-card">
+    Lists contact details and form answers, newest first, each with the conversation it came from.
+
+    | Parameter | Type | Description |
+    | --- | --- | --- |
+    | `agent_id` * | string | Agent id from `list_agents`. |
+    | `limit` | integer | Maximum results, default `50`, maximum `100`. |
+    | `offset` | integer | Start position, default `0`. Use the previous page's `next_offset`. |
+  </Accordion>
+  <Accordion title="list_agent_knowledge" icon="book">
+    | Parameter | Type | Description |
+    | --- | --- | --- |
+    | `agent_id` * | string | Agent id from `list_agents`. |
+    | `type` | string | `website`, `file`, `text`, `qna`, `youtube`, or `cloud`. |
+    | `status` | string | `trained`, `training`, `failed`, or `stuck`. |
+    | `search` | string | Words in the address, title, or text. |
+    | `include_content` | boolean | Adds the text of the texts and answers you wrote. At most 20 sources at a time. |
+    | `limit` | integer | Maximum results, default `20`, maximum `100`. |
+    | `offset` | integer | Start position, default `0`. Use the previous page's `next_offset`. |
+  </Accordion>
+  <Accordion title="get_agent_knowledge" icon="book-open">
+    Returns all of a text or answer, or the passages the agent learned from a page, file, or video.
+
+    | Parameter | Type | Description |
+    | --- | --- | --- |
+    | `agent_id` * | string | Agent id from `list_agents`. |
+    | `source_id` * | string | Source id from `list_agent_knowledge`. |
+    | `offset` | integer | Pass `next_offset` to read on. |
+  </Accordion>
+  <Accordion title="list_agent_suggestions" icon="lightbulb">
+    Returns questions visitors asked that the agent couldn't answer, most asked first, with examples from real conversations, and rules learned from your edits to its emails.
+
+    | Parameter | Type | Description |
+    | --- | --- | --- |
+    | `agent_id` * | string | Agent id from `list_agents`. |
+    | `status` | string | `open` (default) or `approved`. |
+    | `limit` | integer | Maximum results, default `20`, maximum `50`. |
+    | `offset` | integer | Start position, default `0`. Use the previous page's `next_offset`. |
   </Accordion>
 </AccordionGroup>
 

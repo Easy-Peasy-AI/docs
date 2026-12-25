@@ -1,0 +1,17 @@
+---
+title: 'List leads'
+openapi: 'GET /api/agents/{agent_id}/leads'
+---
+
+Leads come from the [lead form](/agents/leads), from **Custom Form** actions, and from the **Collect Data** action when it saves to leads. Your key needs [agent access](/api-reference/agents#get-a-key-that-can-read-agents).
+
+```bash
+curl "https://easy-peasy.ai/api/agents/YOUR_AGENT_ID/leads?limit=100" \
+  -H "x-api-key: YOUR_API_KEY"
+```
+
+- What's in `fields` depends on what you ask visitors for, so don't expect the same names from every agent. The answers to a form go by the labels of its fields. If a field has been removed from the form since, its answer is called `Answer 3`, after its place in the form.
+- `form` is the title of the form or action that asked. It's `null` for the lead form.
+- To open [the conversation](/api-reference/endpoint/get-agent-conversation) a lead comes from, pass its `conversation_id` and `channel`. Both are `null` when the conversation isn't known.
+
+To send new leads to another system, ask regularly and stop at the first `id` you already have: the newest leads come first.

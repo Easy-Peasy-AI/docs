@@ -1,0 +1,13 @@
+---
+title: 'List knowledge'
+openapi: 'GET /api/agents/{agent_id}/knowledge'
+---
+
+A source is a website page, a file, a text, a question with its answer, a video, or a file from Google Drive or OneDrive. Your key needs [agent access](/api-reference/agents#get-a-key-that-can-read-agents).
+
+```bash
+curl "https://easy-peasy.ai/api/agents/YOUR_AGENT_ID/knowledge?status=failed" \
+  -H "x-api-key: YOUR_API_KEY"
+```
+
+`include_content` adds the text of the sources you wrote yourself, which are `text` and `qna`. For what the agent learned from a page, file, or video, use [Get a knowledge source](/api-reference/endpoint/get-agent-knowledge).
