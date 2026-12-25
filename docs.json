@@ -154,6 +154,7 @@
               "agents/conversations",
               "agents/leads",
               "agents/analytics",
+              "agents/protection",
               "agents/settings",
               "agents/limits-and-usage"
             ]
