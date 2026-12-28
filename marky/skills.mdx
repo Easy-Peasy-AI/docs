@@ -1,55 +1,143 @@
 ---
 title: "Skills"
-description: "Teach Marky how you want a job done once, as a skill, and it follows those instructions every time the job comes up."
+description: "Add ready-made skills to Marky from the gallery, share a skill by link, and make your own for the jobs you do often."
 ---
 
-A skill is a set of instructions, and optionally files such as templates or scripts, that teaches Marky how to do a specific job your way: "write our weekly newsletter", "review a contract against our checklist", "turn sales notes into a CRM update".
+A skill is know-how for one kind of job: step-by-step instructions, often with scripts, templates, and examples. When your request calls for a skill, Marky reads it first and works the way it describes.
 
-Marky sees the name and description of each active skill. When a request matches one, Marky reads the skill first and follows it. You can also ask for a skill by name.
+The gallery has ready-made skills for jobs such as an SEO audit, a contract review, a research report, or learning a new topic. You can also teach Marky a job of your own, such as "write our weekly newsletter" or "turn sales notes into a CRM update".
 
-## Manage skills
+<Note>
+Anyone can look through the gallery. To use a skill, you need an account, and the Free plan is enough to start. A few jobs need a paid plan with or without a skill, such as making [videos in a chat](/marky/media).
+</Note>
 
-Click **Skills** in the Marky sidebar.
+## Find and add a skill
+
+Click **Skills** in the Marky sidebar, or go to [easy-peasy.ai/skills](https://easy-peasy.ai/skills).
 
 <Frame>
-  <img src="/images/marky/skills.webp" alt="The Manage Skills window with the Official skills skill-creator and automation-and-scheduling, each with an on/off switch and a menu" width="600" />
+  <img src="/images/marky/skills-gallery.webp" alt="The Skills page with the Discover and My skills tabs, the New skill button, a search box, topics from Marketing & SEO to Learning & thinking, and cards for the skills SEO audit, AI search visibility, and Keyword research, each with a + button" />
 </Frame>
 
-- The switch on each card turns a skill on or off. Marky only uses skills that are on.
-- **Official** skills come from us. **Custom** skills are yours.
-- The **⋯** menu has **Try it**, **Preview**, **Download**, and **Delete**.
+<Steps>
+  <Step title="Find a skill">
+    Pick a topic, or type what you need in **Search skills**. **See all** shows every skill of a topic.
+  </Step>
+  <Step title="Read its page">
+    Click a card. The page explains what the skill does and gives you messages to try.
+  </Step>
+  <Step title="Add it">
+    Click **+** on the card, or **Add to my skills** on the skill's page. From then on, Marky uses the skill when a task calls for it.
+  </Step>
+</Steps>
 
-Two official skills are included: **skill-creator**, which helps Marky write new skills with you, and **automation-and-scheduling**, which helps it choose how to set up [automations](/marky/automations) and other recurring work.
+After you add a skill, its **+** turns into a check mark. Click the check mark to take the skill out again.
 
-## Add a skill
+Some skills are on for everyone from the start, such as the ones for images, web design, documents, data analysis, and research reports.
 
-Click **Add** and choose how:
+### What's on a skill's page
 
 <Frame>
-  <img src="/images/marky/skills-add-menu.webp" alt="The Add menu with Build with Marky, Write skill instructions, Upload a skill, and Import from GitHub" width="600" />
+  <img src="/images/marky/skills-page.webp" alt="The page of the Socratic tutor skill with its topic, a short description, the author, the Try it in chat and Add to my skills buttons, a round link button, and three example messages under Try it with" />
+</Frame>
+
+| Part | What it does |
+| --- | --- |
+| **Try it in chat** | Opens a chat with the skill's name in the message box. Add your request and send it. |
+| **Add to my skills** | Adds the skill. The button then says **In my skills**; click it to take the skill out again. |
+| The link button | Copies the page's address, so you can [share the skill](#share-a-skill). |
+| **Try it with** | Example messages. Click one to open it in a chat, where you can change it before you send it. |
+| **How it works** | What Marky does with the skill, step by step, and what the skill is good for. |
+| **What's inside** | The skill's instructions and files, shown when you're signed in. **Download** saves them as one file. |
+
+## Use a skill
+
+- **Let Marky decide**: ask as usual. Marky knows the name and description of every skill you use, and reads the whole skill when your request matches.
+- **Call it by name**: type `/` and the skill's name in your message, such as `/socratic-tutor teach me how compound interest works`. This works for every skill in the gallery, even one you haven't added.
+- **Pick it from the list**: click **+** > **Skills** in the message box and choose one of the skills you use.
+
+## Share a skill
+
+Every ready-made skill has a page of its own. Anyone with the link can open and read it, without an account.
+
+1. Open the skill's page.
+2. Copy the address from your browser, or click the round link button. On a phone, the button opens the share menu.
+3. Send the link.
+
+To use the skill, the other person needs an account of their own. The Free plan is enough to start.
+
+### Share a skill you made
+
+Skills you make are private: only you can see them, so they have no link to share. Send the skill as a file instead:
+
+1. In **My skills**, click **⋯** next to the skill, then **Download**.
+2. Send the `.skill` file to the other person.
+3. They open **Skills**, click **New skill** > **Upload a file**, and choose the file.
+
+## Make your own skill
+
+Click **New skill** and choose how:
+
+<Frame>
+  <img src="/images/marky/skills-new-menu.webp" alt="The New skill menu with Build it with Marky, Write it yourself, Upload a file, and Import from GitHub" width="415" />
 </Frame>
 
 | Option | How it works |
 | --- | --- |
-| **Build with Marky** | Opens a chat where Marky interviews you about the job and writes the skill. When it's done, click **Add to My Skills**. The easiest way to start. |
-| **Write skill instructions** | Type a name, a short description of when to use it, and the instructions yourself. |
-| **Upload a skill** | Upload a `.zip` or `.skill` file, up to 50 MB, with a `SKILL.md` file at the top level. |
-| **Import from GitHub** | Paste the link to a public GitHub repository that contains a skill. |
+| **Build it with Marky** | Opens a chat where Marky asks what the skill should do and writes it for you. When it's done, click **Add to My Skills** in the chat. The easiest way to start. |
+| **Write it yourself** | A form for the name, when to use the skill, and the instructions. |
+| **Upload a file** | Adds a skill from a `.skill` or `.zip` file, up to 50 MB. The file needs a `SKILL.md` that starts with the skill's name and description. |
+| **Import from GitHub** | Adds a skill from a public GitHub repository. Paste the link to the repository, or to the skill's folder in it. |
 
 Skills use the same format as Claude's Agent Skills, so skills you've written for Claude work in Marky too.
 
-## Use a skill
+<Warning>
+Only upload or import skills from people you trust. Marky follows their instructions and can run the scripts inside them.
+</Warning>
 
-- **Let Marky decide**: ask as usual. If your request matches an active skill's description, Marky uses it.
-- **Pick it yourself**: click **+** > **Skills** and choose one, or type `/` followed by the skill's name in your message, such as `/weekly-newsletter`.
+### Write a good skill
 
-## Write a good skill
-
-- **Description**: say exactly when the skill applies: "Use when the user asks for the weekly customer newsletter." Marky decides from this line alone.
+- **Name**: keep it short, in Latin letters or numbers. You call the skill by its name: a skill named "Weekly newsletter" is `/weekly-newsletter` in a chat.
+- **When should Marky use it?**: say exactly when the skill applies: "Writes our weekly customer newsletter. Use it when I ask for the newsletter." Marky decides from this line alone.
 - **Instructions**: write the steps the way you'd brief a new colleague: the sources to use, the structure of the result, the tone, what to avoid, and how to check the work.
-- **Files**: add templates, examples of good results, or reference documents to the skill's folder, and mention them in the instructions.
+- **Files**: a skill that Marky builds, or that you upload or import, can also hold templates, examples of good results, and scripts. Mention them in the instructions.
 
-Test a new skill with **Try it**, then refine it.
+Test a new skill with **Try it in chat**, then refine it.
+
+## Manage your skills
+
+Click **My skills** to see every skill Marky uses for you.
+
+**Made by you** lists your own skills. The switch turns a skill off, so Marky no longer picks it by itself. You can still call it by name. The **⋯** menu has:
+
+| Option | What it does |
+| --- | --- |
+| **Try it in chat** | Opens a chat with the skill's name in the message box. |
+| **Edit** | Opens the form again, for skills you wrote yourself. |
+| **Change it with Marky** | Opens a chat where Marky asks what should change and writes the new version. |
+| **Download** | Saves the skill as a file, to keep or to share. |
+| **Delete** | Removes the skill for good. Download it first if you may need it again. |
+
+**From the gallery** lists the ready-made skills you use. Click a check mark to take a skill out.
+
+Your [AI employees](/ai-employees/knowledge-memory-skills) work with the same skills. You choose for each employee which ones it can use.
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="Do skills cost anything?">
+    Adding a skill is free. The work Marky does with it uses words and credits, like any other task. See [Models and words](/marky/models).
+  </Accordion>
+  <Accordion title="Who made the ready-made skills?">
+    We made most of them. Others come from authors who publish their skills under an open license, and we adapted them for Marky. Their pages show the author's name with a link to the original.
+  </Accordion>
+  <Accordion title="Marky doesn't use my skill. What can I do?">
+    Check that the skill is switched on in **My skills**. Then look at **When should Marky use it?**, and add the words you use when you ask for the job. You can always call the skill yourself with `/` and its name.
+  </Accordion>
+  <Accordion title="Why can't I import my skill from GitHub?">
+    The repository must be public, and it needs a `SKILL.md` file that starts with the skill's name and description. If the repository holds several skills, paste the link to the skill's folder, such as `https://github.com/name/repository/tree/main/my-skill`, not the link to a file.
+  </Accordion>
+</AccordionGroup>
 
 <Columns cols={2}>
   <Card title="Prompts and brand voice" icon="book-open" href="/marky/prompts-and-brand-voice">
