@@ -63,7 +63,7 @@ function videoSettings(body) {
   assert(model && !model.options.isMotionControl, `Unsupported video model: ${body.model}`);
   const o = model.options;
   if (body.duration && o.duration) {
-    assert(o.duration.some(d => d.replace(/s$/, '') === body.duration.replace(/s$/, '')), `Invalid duration for ${body.model}`);
+    assert(o.duration.some(d => d.replace(/s$/, '') === String(body.duration).replace(/s$/, '')), `Invalid duration for ${body.model}`);
   }
   if (body.resolution) assert(o.resolution?.includes(body.resolution), `Invalid resolution for ${body.model}`);
   if (body.aspectRatio && o.aspectRatio?.length) assert(o.aspectRatio.includes(body.aspectRatio), `Invalid aspect ratio for ${body.model}`);
@@ -157,6 +157,7 @@ async function main() {
   const pending = { video: { status: 'processing', url: '' } };
   const completed = { video: { status: 'completed', url: 'https://example.com/video.mp4' } };
   await runPoll('video', [{ body: pending }, { body: completed }], completed.video.url);
+  await runPoll('video', [{ body: pending }, { body: { video: { status: 'failed', url: '' } } }], null, /failed/);
   await runPoll('video', [{ body: pending }], null, /Timed out/);
   await runPoll('video', [{ body: { video: { status: 'completed', url: '' } } }], null, /Unexpected/);
   await runPoll('video', [{ invalidJSON: true }], null, /Unexpected/);

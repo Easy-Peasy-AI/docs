@@ -14,7 +14,7 @@ Generation tools use the documented [REST API](/api-reference/introduction) and 
 | `generate_image` | sync | Generate or edit an image; returns URL(s). Paid plans only. |
 | `get_image` | sync | Fetch a generated image record by id. |
 | `generate_video` | **async** | Start a video generation; returns an `id`. |
-| `get_video` | sync | Poll a video by `video_id` until `status` is `completed`. |
+| `get_video` | sync | Poll a video by `video_id` until `status` is `completed` or `failed`. |
 | `display_media` | sync | Show existing images or videos in an embedded gallery or player. |
 | `list_voices` | sync | Text-to-speech voices, including your custom and cloned voices. |
 | `generate_speech` | sync | Text-to-speech; returns the audio URL. |
@@ -112,7 +112,7 @@ Call `get_template` before `generate_text` so the agent knows which `extra_field
     | `generate_audio` | boolean | Controls sound on models with an audio toggle. MiniMax H3 Max always generates audio; `false` returns an error before generation. For a silent video, explicitly select a model with an audio toggle, such as Veo 3.1 Fast. |
   </Accordion>
   <Accordion title="get_video" icon="clock">
-    Returns `{ video: { id, url, status } }`. `status` stays `processing` until the video is ready, then becomes `completed` with a download `url`.
+    Returns `{ video: { id, url, status } }`. `status` stays `processing` until the video is ready, then becomes `completed` with a download `url`. If the video couldn't be made, it becomes `failed` and the credits are returned.
 
     | Parameter | Type | Description |
     | --- | --- | --- |
@@ -296,7 +296,7 @@ These tools read the [agents](/agents/overview) you built and the ones teammates
 
 ## Async tools
 
-`generate_video` and `transcribe_audio` return an id immediately instead of waiting for the result. Use `display_media` for a video viewer that checks progress, or poll the matching `get_video` or `get_transcription` tool every 15–30 seconds until the result is ready. Always reuse the original ID.
+`generate_video` and `transcribe_audio` return an id immediately instead of waiting for the result. Use `display_media` for a video viewer that checks progress, or poll the matching `get_video` or `get_transcription` tool every 15–30 seconds until the result is ready or has failed. Always reuse the original ID.
 
 Videos typically take 1–5 minutes depending on model, duration, and resolution.
 

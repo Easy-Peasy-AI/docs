@@ -1442,7 +1442,7 @@
       "get": {
         "summary": "Get Video",
         "operationId": "getVideo",
-        "description": "Retrieve the status and result of a video generation request. Since video generation is asynchronous (typically 1–5 minutes), poll this endpoint every 15–30 seconds until the `status` is `completed` and the `url` field contains the video URL.",
+        "description": "Retrieve the status and result of a video generation request. Since video generation is asynchronous (typically 1–5 minutes), poll this endpoint every 15–30 seconds until the `status` is `completed` or `failed`. A completed video has its file in the `url` field. A failed one has an empty `url`, and its credits are returned.",
         "parameters": [
           {
             "name": "video_id",
@@ -1488,9 +1488,28 @@
                       "video": {
                         "id": 12345,
                         "prompt": "A cat walking on the beach at sunset",
-                        "url": "https://media.easy-peasy.ai/videos/abc123.mp4",
+                        "url": "https://videos.easy-peasy.ai/abc123.mp4",
                         "model": "Veo 3.1 Fast",
                         "status": "completed",
+                        "created_at": "2025-01-15T10:30:00.000Z",
+                        "request": {
+                          "duration": "4s",
+                          "aspectRatio": "16:9",
+                          "isTextToVideo": true,
+                          "isImageToVideo": false
+                        }
+                      }
+                    }
+                  },
+                  "failed": {
+                    "summary": "Video failed",
+                    "value": {
+                      "video": {
+                        "id": 12345,
+                        "prompt": "A cat walking on the beach at sunset",
+                        "url": "",
+                        "model": "Veo 3.1 Fast",
+                        "status": "failed",
                         "created_at": "2025-01-15T10:30:00.000Z",
                         "request": {
                           "duration": "4s",
@@ -5816,8 +5835,15 @@
             "example": "MiniMax H3 Max"
           },
           "duration": {
-            "type": "string",
-            "description": "Output length as a string, using the exact variant’s allowed durations. MiniMax H3 Max: 5–15 whole seconds; MiniMax H3: 4–15. Veo 3.1 text variants: 4s, 6s, 8s; Image and First-Last Frame variants: 8s only. Bare seconds and an s suffix are equivalent. If omitted, the API selects five seconds when listed, otherwise the first configured duration, or five seconds for models without a list. Provider-specific output lengths can differ.",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "description": "Output length in seconds, as a string or a whole number, using the exact variant’s allowed durations. MiniMax H3 Max: 5–15 whole seconds; MiniMax H3: 4–15. Veo 3.1 text variants: 4s, 6s, 8s; Image and First-Last Frame variants: 8s only. `5`, `\"5\"` and `\"5s\"` are equivalent. If omitted, the API selects five seconds when listed, otherwise the first configured duration, or five seconds for models without a list. Provider-specific output lengths can differ.",
             "example": "5"
           },
           "aspectRatio": {
@@ -5968,7 +5994,7 @@
               },
               "url": {
                 "type": "string",
-                "description": "Video URL. Empty string while processing, populated when complete."
+                "description": "Video URL. Empty string while processing and when the video failed, populated when complete."
               },
               "model": {
                 "type": "string",
@@ -5978,9 +6004,10 @@
                 "type": "string",
                 "enum": [
                   "processing",
-                  "completed"
+                  "completed",
+                  "failed"
                 ],
-                "description": "Current status. `processing` means the video is still being generated. `completed` means the video URL is ready."
+                "description": "`processing`: still being made. `completed`: the file is at `url`. `failed`: the video could not be made, and its credits are returned."
               },
               "created_at": {
                 "type": "string",
