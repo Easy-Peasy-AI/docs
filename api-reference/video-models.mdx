@@ -9,7 +9,7 @@ The tables below are generated from the app's video catalog. They describe the s
 
 ## Choose settings
 
-- Send `duration` as a **string**, such as `"5"` or `"8s"`. A range means every whole second in that range. A comma-separated list means only those durations.
+- Send `duration` in seconds, as a string or a whole number: `8`, `"8"`, and `"8s"` mean the same. A range means every whole second in that range. A comma-separated list means only those durations.
 - Send an explicitly listed `resolution` and `aspectRatio` when the model offers them. `2k` and `4k` use a lowercase `k`. **Omit** a setting marked “Provider-specific” or “From input”.
 - If you omit `duration`, the API selects five seconds when listed, otherwise the first configured duration, or five seconds when no duration list is configured. Provider-specific models may use their own output length. Explicit settings make requests more predictable.
 - “First image” requires `image`. A model that accepts a last image also accepts `tailImage` alongside `image`. Supply both when you want first-to-last-frame interpolation.
