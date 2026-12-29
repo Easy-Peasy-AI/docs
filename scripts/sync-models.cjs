@@ -209,7 +209,11 @@ const bot = catalog('src/constants/botModels.ts');
 const visibleBotModels = bot.chatModels.filter(model => !model.hidden);
 const botProviderOrder = ['OpenAI', 'Anthropic', 'Google', 'xAI', 'Meta', 'Deepseek',
   'Z.ai', 'MiniMax', 'Moonshot'];
-const botProviders = [...new Set(visibleBotModels.map(model => model.modelProvider || 'Other'))]
+// Group by who makes a model, as the picker does. The catalog files an older
+// GPT model under another name.
+const botMaker = model => (!botProviderOrder.includes(model.modelProvider) && /^(GPT|o\d)/.test(model.title)
+  ? 'OpenAI' : model.modelProvider || 'Other');
+const botProviders = [...new Set(visibleBotModels.map(botMaker))]
   .sort((a, b) => {
     const rank = name => (botProviderOrder.includes(name) ? botProviderOrder.indexOf(name) : botProviderOrder.length);
     return rank(a) - rank(b);
@@ -218,7 +222,7 @@ const defaultBotSlug = bot.DEFAULT_BOT_MODEL.model.replace(/-dbase$/, '');
 let agentModelsSnippet = generatedNote.replace('image catalog', 'agent model catalog');
 for (const provider of botProviders) {
   agentModelsSnippet += `### ${mdxCell(provider)}\n\n| Model | Free plan | Uses words |\n| --- | --- | --- |\n`;
-  for (const model of visibleBotModels.filter(m => (m.modelProvider || 'Other') === provider)) {
+  for (const model of visibleBotModels.filter(m => botMaker(m) === provider)) {
     const name = model.slug === defaultBotSlug ? `${mdxCell(model.title)} (default)` : mdxCell(model.title);
     agentModelsSnippet += `| ${name} | ${model.availableForFree ? 'Yes' : 'No'} | ${model.countWords === false ? 'No' : 'Yes'} |\n`;
   }
