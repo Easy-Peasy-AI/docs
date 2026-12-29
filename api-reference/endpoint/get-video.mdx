@@ -5,6 +5,12 @@ openapi: 'GET /api/get-video'
 
 Pass the `id` returned by Generate Video or Generate Talking Video as the `video_id` query parameter. Use the same account's API key.
 
-Read `video.status` and `video.url`. The endpoint exposes `processing` and `completed`; it does not expose a `failed` status. HTTP 404 means the job is missing, deleted, or unavailable to this account, including some failed jobs.
+| `video.status` | What it means |
+| --- | --- |
+| `processing` | The video is still being made. Check again in 15–30 seconds. |
+| `completed` | The file is at `video.url`. |
+| `failed` | The video couldn't be made. `video.url` is empty, and the credits are returned. Stop polling. |
+
+HTTP 404 means the job is missing, deleted, or unavailable to this account. Some failed jobs are deleted and return 404 instead of `failed`; their credits are returned too.
 
 See the [bounded polling example](/api-reference/endpoint/generate-video#poll-for-the-result). A client timeout does not cancel the job.

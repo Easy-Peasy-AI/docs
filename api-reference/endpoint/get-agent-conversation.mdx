@@ -1,0 +1,15 @@
+---
+title: 'Get a conversation'
+openapi: 'GET /api/agents/{agent_id}/conversations/{conversation_id}'
+---
+
+The messages come in the order they were written. Your key needs [agent access](/api-reference/agents#get-a-key-that-can-read-agents).
+
+```bash
+curl "https://easy-peasy.ai/api/agents/YOUR_AGENT_ID/conversations/CONVERSATION_ID" \
+  -H "x-api-key: YOUR_API_KEY"
+```
+
+- For a conversation from another channel than the website, pass its `channel` too. Conversations, leads, and the examples of suggestions all come with one.
+- A long conversation comes from its newest messages back. Pass `next_offset` as `offset` to get the messages before. If `older_messages_missing` is `true`, the conversation is too long to be read to its start.
+- `revised_answer` is the better answer you saved with [**Revise answer**](/agents/conversations#revise-an-answer). The agent uses it from then on; `text` is what the visitor read.

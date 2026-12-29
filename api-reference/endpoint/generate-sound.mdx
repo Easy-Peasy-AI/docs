@@ -2,3 +2,91 @@
 title: 'Generate Sound Effect'
 openapi: 'POST /api/generate-sound'
 ---
+
+## Make a sound
+
+Send a description, and optionally a target length and a file format.
+
+```bash
+curl --fail-with-body --max-time 120 -X POST https://easy-peasy.ai/api/generate-sound \
+  -H "x-api-key: YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "prompt": "A door creaking open slowly in a haunted house",
+    "duration": 3,
+    "output_format": "mp3"
+  }'
+```
+
+- Say in `prompt` what makes the sound, where it happens, and how it changes over time. See the [tips for descriptions](/audio/sound-effects#tips-for-descriptions).
+- `duration` is a target. Read the actual length from `seconds`.
+- `output_format` is `wav` unless you ask for `mp3`.
+
+## Wait for a longer sound
+
+Most sounds come back in the same request, with status `200`. One that isn't ready after 90 seconds, usually close to 30 seconds long, is answered with status `202`: `status` is `processing`, `url` is `null`, and the sound keeps being made. Save the `id` and call [Get Sound Effect](/api-reference/endpoint/get-sound) every 5 seconds until `status` is `completed` or `failed`.
+
+The following Node.js 20+ example handles both answers. `generateSound({ prompt, duration, output_format }, apiKey)` returns the finished sound. It stops checking after seven minutes, by which time every sound has finished or failed.
+
+```javascript
+async function generateSound(input, apiKey) {
+  const response = await fetch('https://easy-peasy.ai/api/generate-sound', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-api-key': apiKey },
+    body: JSON.stringify(input),
+    signal: AbortSignal.timeout(120000),
+  });
+  const sound = await response.json().catch(() => null);
+
+  if (!response.ok || !sound) {
+    throw new Error(`HTTP ${response.status}: ${sound?.error || 'Could not generate the sound'}`);
+  }
+  return response.status === 202 ? waitForSound(sound.id, apiKey) : sound;
+}
+
+async function waitForSound(soundId, apiKey) {
+  const deadline = Date.now() + 7 * 60 * 1000;
+
+  while (Date.now() < deadline) {
+    const response = await fetch(
+      `https://easy-peasy.ai/api/generate-sound?id=${encodeURIComponent(soundId)}`,
+      {
+        headers: { 'x-api-key': apiKey },
+        signal: AbortSignal.timeout(Math.max(1, Math.min(30000, deadline - Date.now()))),
+      }
+    );
+    const sound = await response.json().catch(() => null);
+
+    if (!response.ok) {
+      throw new Error(`Sound ${soundId}: HTTP ${response.status}: ${sound?.error || 'Could not check the sound'}`);
+    }
+    if (sound?.status === 'completed' && sound.url) {
+      return sound;
+    }
+    if (sound?.status === 'failed') {
+      throw new Error(`Sound ${soundId} failed: ${sound.error_message}`);
+    }
+    if (sound?.status !== 'processing') {
+      throw new Error(`Unexpected response for sound ${soundId}`);
+    }
+
+    await new Promise(resolve => setTimeout(resolve, Math.max(0, Math.min(5000, deadline - Date.now()))));
+  }
+
+  throw new Error(`Timed out waiting for sound ${soundId}. Keep this ID and check it later.`);
+}
+```
+
+## Handle errors
+
+| Response | What to do |
+| --- | --- |
+| `400` | Change what the message names: the description, `duration`, or `output_format`. |
+| `401` | Check your API key. |
+| `402` with the code `AUDIO_ALLOWANCE_EXCEEDED` | You have fewer than 1,000 characters left. Upgrade your plan, or wait until your [allowance](/audio/limits) resets. |
+| `403` | The account is blocked. Contact support. |
+| `409` | Another sound on this account is still being made, through the API or in the app. Wait for it to finish, then send the request again. |
+| `500`, `502`, `503`, or `504` | The sound couldn't be made. Try again later, or change the description if the message asks for it. |
+| No answer, because the connection dropped or timed out | The sound may still be made and use characters. Look for it in **History** > **Sound Effects** before you send the request again. |
+
+A request that's answered with an error uses no characters.

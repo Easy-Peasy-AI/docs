@@ -31,7 +31,7 @@ curl --fail-with-body -X POST https://easy-peasy.ai/api/generate-video \
 MiniMax H3 Max accepts 5–15 whole seconds and `480p` or `768p`. MiniMax H3 accepts 4–15 whole seconds and `768p` or `2k`. Both families generate native audio; `generateAudio: false` does not disable it. Models with an audio toggle, such as Seedance 2.5, can accept `generateAudio: false`. Providing reference audio enables audio generation.
 
 <Warning>
-Send `duration` as a string. Veo 3.1 text variants accept `"4s"`, `"6s"`, or `"8s"`; their Image and First-Last Frame variants accept only `"8s"`. Veo 3.1 does not accept five seconds. Equivalent strings such as `"8"` and `"8s"` are normalized by the API.
+Send `duration` in seconds, as a string or a whole number: `8`, `"8"`, and `"8s"` mean the same. Each model accepts only its own durations. Veo 3.1 text variants accept 4, 6, or 8 seconds; their Image and First-Last Frame variants accept only 8. Veo 3.1 does not accept five seconds.
 </Warning>
 
 ## Animate an image
@@ -86,9 +86,9 @@ All input URLs must be downloadable server-side without browser cookies. A URL t
 
 ## Poll for the result
 
-Call [Get Video](/api-reference/endpoint/get-video) with the returned `id` and the same account's API key every 15–30 seconds. Read `video.url` when `video.status` is `completed`.
+Call [Get Video](/api-reference/endpoint/get-video) with the returned `id` and the same account's API key every 15–30 seconds. Read `video.url` when `video.status` is `completed`. Stop when it is `failed`: the video couldn't be made, and its credits are returned.
 
-The following Node.js 20+ example checks HTTP errors, handles malformed responses, and stops after ten minutes. A local timeout does not cancel the generation; keep the ID so you can check it later.
+The following Node.js 20+ example checks HTTP errors, stops when the video failed, handles malformed responses, and gives up after ten minutes. A local timeout does not cancel the generation; keep the ID so you can check it later.
 
 ```javascript
 async function waitForVideo(videoId, apiKey) {
@@ -110,6 +110,9 @@ async function waitForVideo(videoId, apiKey) {
     if (data?.video?.status === 'completed' && data.video.url) {
       return data.video.url;
     }
+    if (data?.video?.status === 'failed') {
+      throw new Error(`Video ${videoId} failed. Its credits were returned.`);
+    }
     if (data?.video?.status !== 'processing') {
       throw new Error(`Unexpected response for video ${videoId}`);
     }
@@ -125,10 +128,12 @@ async function waitForVideo(videoId, apiKey) {
 
 | Response | What to do |
 | --- | --- |
-| `400` | Check the exact model name, string duration, resolution, input mode, and reference limits. |
+| `400` | Check the exact model name, duration, resolution, input mode, and reference limits. |
 | `401` | Check your API key and account access. |
 | `403` | Check your plan and remaining credits. Free accounts have [specific model and resolution limits](/api-reference/video-models#free-plan-settings). |
 | `404` from Get Video | Verify the ID and account. Missing or deleted jobs, including some failed generations, return 404. |
 | `500` or a network timeout | Save any ID already received. Check the existing job before deciding whether to submit again. |
 
-Get Video currently exposes only `processing` and `completed`, so do not wait for a `failed` status. Submitting a new generation can create another billable job; a polling timeout is not a reason to recreate it automatically.
+Get Video doesn't say why a video failed. A content check may have refused the prompt or a reference file, so change them or try another model before you send a new request.
+
+A polling timeout is not a failure. The video may still be made, and submitting a new generation can create another billable job.

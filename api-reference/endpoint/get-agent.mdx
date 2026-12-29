@@ -1,0 +1,17 @@
+---
+title: 'Get an agent'
+openapi: 'GET /api/agents/{agent_id}'
+---
+
+Read it before you change an agent's instructions, or to keep a copy of its setup. Your key needs [agent access](/api-reference/agents#get-a-key-that-can-read-agents).
+
+```bash
+curl https://easy-peasy.ai/api/agents/YOUR_AGENT_ID \
+  -H "x-api-key: YOUR_API_KEY"
+```
+
+Some values are easy to misread:
+
+- `uses_knowledge` is the switch **Should the agent use only knowledge when responding?** in the agent's [settings](/agents/settings). When it's `false`, the agent never looks at its knowledge, however much it has.
+- An action with `needs_setup` does nothing yet, even though it's `enabled`.
+- `channels` lists connected channels only. The agent's website chat isn't one of them.

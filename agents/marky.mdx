@@ -1,0 +1,99 @@
+---
+title: "Improve your agent with Marky"
+description: "Ask Marky how your agent is doing, approve the fixes it suggests, check that they helped, and undo the ones you don't want."
+---
+
+**Marky** in your agent's menu opens a chat with [Marky](/marky/overview) about this one agent. Marky reads the conversations that went badly, asks your agent the same questions, and suggests a fix for each problem. Nothing changes until you approve it.
+
+## Fix what your agent gets wrong
+
+<Steps>
+  <Step title="Open the page">
+    Open your agent and click **Marky**. **Worth fixing** lists what keeps the agent from answering well, worst first, such as sources it couldn't learn, questions it couldn't answer, or a paused channel. Click **Fix with Marky** next to a problem, or **Open** to fix it yourself. Problems Marky can't fix, such as a paused channel, only have **Open**. If there's nothing to fix, the page says **No problems found in its setup**.
+
+    <Frame>
+      <img src="/images/agents/marky.webp" alt="The Marky page of an agent, with no problems found in its setup, suggested questions, and the box to ask Marky" />
+    </Frame>
+  </Step>
+  <Step title="Ask Marky">
+    Click **Improve my agent**, or ask in your own words, for example "Why do visitors leave after they ask about delivery?" Marky reads the conversations and asks your agent a few test questions. A card shows each question with your agent's answer. Marky can also try new settings this way before it suggests them. The card then says **With the suggested settings, not saved yet**.
+
+    <Frame>
+      <img src="/images/agents/marky-test-questions.webp" alt="A card with two test questions and the agent's answers, marked With the suggested settings, not saved yet" />
+    </Frame>
+  </Step>
+  <Step title="Approve, edit, or reject">
+    Each suggestion is a card with the old and the new version, the reason, and links to the conversations that show the problem.
+
+    - **Approve** saves the change to your agent, for every channel. New knowledge can take a few minutes to learn.
+    - **Edit** lets you correct the text before you approve it.
+    - **Reject** leaves the agent as it is. You can tell Marky why.
+
+    <Frame>
+      <img src="/images/agents/marky-suggestion.webp" alt="A suggestion to change the instructions, with the reason, the new rule in green, the conversation it was seen in, and the Reject, Edit, and Approve buttons" />
+    </Frame>
+  </Step>
+  <Step title="Check if it helped">
+    After you approve a change, click **Check if it helped**. Marky asks your agent the same questions again and compares the answers.
+
+    <Frame>
+      <img src="/images/agents/marky-check.webp" alt="Marky's check after an approved change: the same two questions with the new answers, and how the answer was before and is now" />
+    </Frame>
+  </Step>
+</Steps>
+
+A suggestion waits for 7 days. When Marky suggests something new about the same setting, the older suggestion is cancelled.
+
+<Note>
+  Marky takes facts from you and from your website. If it can't find one, such as your return period, it asks you before it suggests an answer.
+</Note>
+
+## What Marky can change
+
+| Setting | What Marky can suggest |
+| --- | --- |
+| [Instructions and guardrails](/agents/instructions-and-model) | A clearer rule, another tone, a topic to stay away from |
+| [Model and temperature](/agents/instructions-and-model#models) | Another model on your plan, or more consistent answers |
+| [Greeting and suggested messages](/agents/appearance) | A new greeting, or questions your agent can answer |
+| [Knowledge](/agents/knowledge) | A question with its answer, a text, a web page, or a correction of an answer or text your agent learned |
+
+Marky can also suggest whether your agent answers from its knowledge. It doesn't set up [actions](/agents/actions), [channels](/agents/channels), colors, or [protection](/agents/protection), and it never deletes an agent or its conversations. For those, it tells you which page to open.
+
+## Undo a change
+
+**Changes** lists everything Marky suggested for this agent and what became of it. It's beside the chat, or behind the **Changes** button at the top on a smaller screen.
+
+Open an approved change and click **Undo** to bring the old version back. If someone changed the same setting in the meantime, nothing is overwritten: you get a message, and the setting stays as it is now. If you corrected the same answer or text more than once, undo the newest correction first.
+
+<Frame>
+  <img src="/images/agents/marky-changes.webp" alt="The Changes list with an approved greeting open: the old words crossed out, the new ones in green, and the Undo button marked" width="380" />
+</Frame>
+
+## Start from another page
+
+- **A conversation:** open it in [**Conversations**](/agents/conversations) and click **Improve with Marky** at the top. Marky reads it, finds out what went wrong, and suggests a fix.
+- **Questions your agent couldn't answer:** on paid plans, **Suggestions** in your agent's menu collects them every day. Click **Draft answers with Marky** there, and Marky looks for the answers on your website.
+- **Any chat with Marky:** ask "How is my agent doing?" If you have several agents, name the one you mean. This doesn't work in a chat you share with your team, because everyone there would see your visitors' messages.
+
+## Get a report every week
+
+Click **Send me a weekly report**. Marky sets up an [automation](/marky/automations) that checks your agent every Monday morning and tells you how it did, what it got wrong, and what to improve. To change the day or stop it, open [**Automations**](/marky/automations#find-your-automations).
+
+## What it uses
+
+The chat uses words like any other chat with Marky. Each test question uses as much as a message in the [Playground](/agents/playground), and it appears in **Conversations** as **Test question from Marky**. Test questions aren't counted in your analytics. On the Free plan, test questions count toward your 100 agent messages every 30 days.
+
+Approving or undoing a change doesn't use words. New knowledge counts toward your agent's [allowance](/agents/knowledge#limits), the same as when you add it yourself.
+
+## Who can use it
+
+You can ask Marky about your own agents and about the ones a teammate [shares with your team](/agents/settings). Your chats and suggestions are yours: a teammate who opens the same agent sees their own.
+
+<Columns cols={2}>
+  <Card title="Conversations" icon="comments" href="/agents/conversations">
+    Read what people ask your agent.
+  </Card>
+  <Card title="Knowledge" icon="book" href="/agents/knowledge">
+    Add the content your agent answers from.
+  </Card>
+</Columns>

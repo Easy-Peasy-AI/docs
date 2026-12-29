@@ -1,0 +1,13 @@
+---
+title: 'List agents'
+openapi: 'GET /api/agents'
+---
+
+Use an agent's `id` as `agent_id` in the other endpoints. Your key needs [agent access](/api-reference/agents#get-a-key-that-can-read-agents).
+
+```bash
+curl "https://easy-peasy.ai/api/agents?include_activity=true" \
+  -H "x-api-key: YOUR_API_KEY"
+```
+
+With `include_activity`, each agent also has its conversations of the last 7 days, its knowledge sources, and its connected channels: the numbers in the list on **Agents** in the dashboard. Leave it out when you only need names and IDs.

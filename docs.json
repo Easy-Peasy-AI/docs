@@ -128,6 +128,7 @@
               "agents/create",
               "agents/knowledge",
               "agents/playground",
+              "agents/marky",
               "agents/instructions-and-model",
               "agents/appearance",
               "agents/actions",
@@ -154,6 +155,7 @@
               "agents/conversations",
               "agents/leads",
               "agents/analytics",
+              "agents/protection",
               "agents/settings",
               "agents/limits-and-usage"
             ]
@@ -275,7 +277,8 @@
           {
             "group": "Sound Effects",
             "pages": [
-              "api-reference/endpoint/generate-sound"
+              "api-reference/endpoint/generate-sound",
+              "api-reference/endpoint/get-sound"
             ]
           },
           {
@@ -287,6 +290,17 @@
           {
             "group": "Agents",
             "pages": [
+              "api-reference/agents",
+              "api-reference/endpoint/list-agents",
+              "api-reference/endpoint/get-agent",
+              "api-reference/endpoint/check-agent",
+              "api-reference/endpoint/get-agent-analytics",
+              "api-reference/endpoint/list-agent-conversations",
+              "api-reference/endpoint/get-agent-conversation",
+              "api-reference/endpoint/list-agent-leads",
+              "api-reference/endpoint/list-agent-knowledge",
+              "api-reference/endpoint/get-agent-knowledge",
+              "api-reference/endpoint/list-agent-suggestions",
               "api-reference/endpoint/chat-with-bot"
             ]
           }

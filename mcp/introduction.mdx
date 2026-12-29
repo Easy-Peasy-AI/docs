@@ -5,7 +5,7 @@ description: 'Connect Claude, Cursor, Windsurf, and other AI agents to Easy-Peas
 
 ## Overview
 
-Easy-Peasy.AI runs a remote [MCP (Model Context Protocol)](https://modelcontextprotocol.io) server, so AI agents can use the platform directly — generate text from templates, create images and videos, synthesize speech, and transcribe audio.
+Easy-Peasy.AI runs a remote [MCP (Model Context Protocol)](https://modelcontextprotocol.io) server, so AI agents can use the platform directly — generate text from templates, create images and videos, synthesize speech, transcribe audio, and look at how the AI agents you built are doing.
 
 Any MCP-capable client works: Claude, Claude Code, Cursor, Windsurf, ChatGPT connectors, or your own agent.
 
@@ -94,8 +94,27 @@ Claude Desktop connects best through **Settings → Connectors** (OAuth, above).
 Ask your agent to call the `get_account` tool. It returns `{ "connected": true }` to confirm authentication without spending generation credits. It does not expose account details or check your remaining quota.
 
 <Card title="Browse the tools" icon="wrench" href="/mcp/tools">
-  See all 13 tools, their parameters, and the async polling pattern.
+  See all 23 tools, their parameters, and the async polling pattern.
 </Card>
+
+## Read your AI agents
+
+Ten of the tools read the [AI agents](/agents/overview) you built: how they're set up, what needs fixing, and their knowledge, analytics, conversations, and leads. They can't change anything. Conversations and leads hold your visitors' messages and contact details, so these tools need your permission first:
+
+- **Claude and ChatGPT** ask for it when they first need it. On the Easy-Peasy.AI page that opens, leave **Read your AI agents** ticked and click **Approve**.
+- **Apps that connect with an API key** need a key that can read agents. In [**Settings** > **API/MCP**](https://easy-peasy.ai/settings/api), create a key and tick **Can read your AI agents**. Keys you made before can't read agents.
+
+Then ask, for example:
+
+- "How is my support agent doing this month?"
+- "What do visitors ask that my agent can't answer?"
+- "Read the conversations rated as not helpful and suggest better instructions."
+
+To take the permission back, remove the connector in the app, or revoke the key in **Settings** > **API/MCP**.
+
+<Tip>
+  You can ask [Marky](/marky/overview) the same questions in the dashboard. Nothing to connect.
+</Tip>
 
 ## Inline media previews
 
@@ -111,6 +130,12 @@ Viewing an existing result does not consume generation credits. The video viewer
   </Accordion>
   <Accordion title="401 Unauthorized">
     The API key is missing or invalid, or the OAuth token expired. Check the header name (`x-api-key`), or reconnect the connector to refresh the OAuth token.
+  </Accordion>
+  <Accordion title="My app says it can't read my agents">
+    It doesn't have your permission yet. If it signed in with OAuth, ask it about your agents again and approve **Read your AI agents** on the page that opens. If nothing opens, connect it with an API key that can read agents: see [Read your AI agents](#read-your-ai-agents).
+  </Accordion>
+  <Accordion title="The agent tools are missing">
+    Refresh the connector's tool list, or remove the connector and add it again. In ChatGPT, new tools can take a few days to appear.
   </Accordion>
   <Accordion title="A tool returns a plan error">
     `generate_image` and `transcribe_audio` require a paid plan for API access. Free accounts can still use `generate_text`, `generate_speech`, and the read-only tools.
