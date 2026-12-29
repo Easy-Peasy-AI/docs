@@ -131,9 +131,48 @@ Your site gets a free address ending in `easy-peasy.site`. To change the first p
 Publish the site first, then open **Settings** > **Domains** > **Custom Domains**:
 
 - **Buy a domain**: search for a name, check the yearly price, and click **Buy**. You pay by card, and the domain is connected for you. Domains are registered for one year.
-- **Connect existing domain**: enter a domain you own and click **Add Domain**, then add the DNS record shown at your domain registrar. The status goes from **Pending DNS** to **SSL Provisioning** to **Active**. Click **Check again** to refresh it.
+- **Connect existing domain**: use a domain you already own. Follow the steps below, and if its DNS is at Cloudflare, read [Domains at Cloudflare](#domains-at-cloudflare) too.
 
-If you connect a main domain such as `example.com`, `www.example.com` works too.
+<Steps>
+  <Step title="Add the domain">
+    Click **Connect existing domain**, type your domain with `www`, such as `www.example.com`, and click **Add Domain**. Only the `www` address is connected, even if you type `example.com`.
+  </Step>
+  <Step title="Add one DNS record">
+    **Settings** > **Domains** now shows the record to add. Create it in the DNS settings at your domain registrar, in place of any record already on `www`:
+
+    - **Type**: CNAME
+    - **Name**: `www`
+    - **Value**: `custom.easy-peasy.live`
+
+    <Warning>
+    Keep your domain's current nameservers. Changing them can take the whole domain offline, including its email.
+    </Warning>
+  </Step>
+  <Step title="Forward the bare domain">
+    The bare domain is your address without `www`. With your registrar's domain forwarding, send `example.com` to `https://www.example.com`. Until you do, your site opens only with `www`.
+  </Step>
+  <Step title="Check the connection">
+    Back in **Settings** > **Domains**, click **Check again** to update the status. It goes from **Pending DNS** to **SSL Provisioning** to **Active**. DNS changes usually take a few minutes, but they can take hours. If you still see **Pending DNS**, check again later.
+  </Step>
+</Steps>
+
+### Domains at Cloudflare
+
+This part is for domains registered at Cloudflare, and for any other domain that uses Cloudflare's nameservers. Two of the steps are different:
+
+- **The `www` record**: set its proxy status to **DNS only**, not **Proxied**, until the domain is **Active**.
+- **The bare domain**: Cloudflare has no domain forwarding, so use a redirect rule instead.
+
+To set up the redirect rule:
+
+1. In **DNS** > **Records**, add an A record for `@` with the placeholder address `192.0.2.1`, and set it to **Proxied**. If `@` already has an A record, keep its address and set it to **Proxied**.
+2. In **Rules** > **Overview**, click **Create rule** > **Redirect Rule**. Choose **Wildcard pattern** and enter these values, with your own domain in place of `example.com`:
+   - **Request URL**: `http*://example.com/*`
+   - **Target URL**: `https://www.example.com/${2}`
+   - **Status code**: 301
+3. Click **Deploy**.
+
+**Error 1014** or **Error 1001** on your domain means that this address isn't connected to your site yet. Check that you added the domain in **Settings** > **Domains**, that you open it with `www`, and that the `www` record is set to **DNS only**. Then click **Check again**.
 
 ### Always-On Hosting
 
