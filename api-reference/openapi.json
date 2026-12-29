@@ -1577,7 +1577,7 @@
       "post": {
         "summary": "Generate Talking Video",
         "operationId": "generateTalkingVideo",
-        "description": "Generate a talking video by animating a face image or video with speech. Provide either text + voice to generate audio, or supply your own audio file.\n\n**Input combinations:**\n- **Image + text + voice** — Generates speech from text using the specified voice, then animates the face in the image\n- **Image + audio** — Uses the provided audio to animate the face in the image\n- **Video + text + voice** — Generates speech from text, then lip-syncs the video\n- **Video + audio** — Lip-syncs the video with the provided audio\n\n**Models:**\n- `premium` — The highest quality lip-sync, for finished videos. Makes 480p or 720p from an image, and keeps the resolution of a video.\n- `standard` — The lower-cost option, for drafts and longer videos. Makes 480p or 720p from an image or a video.\n\nVideo generation is asynchronous. Use the [Get Video](/api-reference/endpoint/get-video) endpoint to poll for results.\n\n**Note:** Requires a paid plan. Image must be at least 512x512 pixels. Audio/video max 5 minutes.",
+        "description": "Generate a talking video by animating a face image or video with speech, or by showing the person in an image speaking in places you describe. Provide either text + voice to generate audio, or supply your own audio file.\n\n**Input combinations:**\n- **Image + text + voice** — Generates speech from text using the specified voice, then animates the face in the image\n- **Image + audio** — Uses the provided audio to animate the face in the image\n- **Video + text + voice** — Generates speech from text, then lip-syncs the video\n- **Video + audio** — Lip-syncs the video with the provided audio\n- **Image + scenes** — Shows the person in the image speaking in up to six places you describe, with the text of each scene or your audio\n\n**Avatar models:**\n- `expressive` — Recommended for images. Moves like a real presenter, with gestures and lively expressions. It can add hands that aren't in the photo. Makes 1080p.\n- `studio` — Keeps the picture closest to the photo, with small, steady movements. Makes 720p or 1080p.\n- `premium` — Used when you omit `avatarModel`. Natural movement from an image at 480p or 720p, and the highest quality lip-sync for a video, which keeps its own resolution.\n- `standard` — The lowest price, with simpler movement and a softer picture. Makes 480p or 720p from an image or a video.\n- `scenes` — Shows the person from the image speaking in the places you describe in `scenes`, instead of the image itself. Makes 720p.\n\n`expressive`, `studio`, and `scenes` take an `image` only. For a `video`, use `premium` or `standard`.\n\nVideo generation is asynchronous. Use the [Get Video](/api-reference/endpoint/get-video) endpoint to poll for results.\n\n**Note:** On the Free plan, use `standard` at 480p. The other models and resolutions require a paid plan. Image must be at least 512x512 pixels. Audio/video max 5 minutes, or 3 minutes with `scenes`.",
         "requestBody": {
           "required": true,
           "content": {
@@ -1592,8 +1592,8 @@
                     "image": "https://example.com/portrait.jpg",
                     "text": "Hello! Welcome to our product demo.",
                     "voiceID": "21m00Tcm4TlvDq8ikWAM",
-                    "avatarModel": "premium",
-                    "resolution": "720p"
+                    "avatarModel": "expressive",
+                    "resolution": "1080p"
                   }
                 },
                 "image_with_audio": {
@@ -1610,6 +1610,46 @@
                   "value": {
                     "video": "https://example.com/clip.mp4",
                     "audio": "https://example.com/narration.mp3"
+                  }
+                },
+                "scenes_with_text": {
+                  "summary": "Scenes with text-to-speech",
+                  "value": {
+                    "image": "https://example.com/portrait.jpg",
+                    "voiceID": "21m00Tcm4TlvDq8ikWAM",
+                    "avatarModel": "scenes",
+                    "aspectRatio": "9:16",
+                    "scenes": [
+                      {
+                        "text": "Hi, I'm Sarah from Example Yoga Studio. This month we're adding a sunrise class every weekday.",
+                        "place": "a sunlit yoga studio with rolled mats along the wall",
+                        "movement": "walks slowly and gestures"
+                      },
+                      {
+                        "text": "Your first class is free, so come and try it.",
+                        "place": "a quiet park path at sunrise",
+                        "clothes": "a light blue running jacket"
+                      }
+                    ]
+                  }
+                },
+                "scenes_with_audio": {
+                  "summary": "Scenes with an audio file",
+                  "value": {
+                    "image": "https://example.com/portrait.jpg",
+                    "audio": "https://example.com/narration.mp3",
+                    "avatarModel": "scenes",
+                    "aspectRatio": "16:9",
+                    "scenes": [
+                      {
+                        "place": "a busy street in the evening"
+                      },
+                      {
+                        "startsAt": 14,
+                        "place": "a bright kitchen at home",
+                        "clothes": "a white linen shirt"
+                      }
+                    ]
                   }
                 }
               }
@@ -1661,14 +1701,14 @@
             }
           },
           "403": {
-            "description": "Plan limit reached or free plan",
+            "description": "Not enough credits, or an option that requires a paid plan",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
                 },
                 "example": {
-                  "error": "Talking video generation is not available on the Free plan. Please upgrade to a paid plan."
+                  "error": "The Expressive avatar model requires a paid plan. Use the Standard model, or upgrade."
                 }
               }
             }
@@ -6170,34 +6210,57 @@
           },
           "text": {
             "type": "string",
-            "description": "Text to convert to speech. Required if `audio` is not provided."
+            "description": "Text to convert to speech. Required if `audio` is not provided, except with `scenes`: they have their own `text`."
           },
           "voiceID": {
             "type": "string",
-            "description": "Voice ID for text-to-speech. Get available voices from the [Get TTS Voices](/api-reference/endpoint/get-tts-voices) endpoint. Required if `text` is provided and `audio` is not."
+            "description": "Voice ID for text-to-speech. Get available voices from the [Get TTS Voices](/api-reference/endpoint/get-tts-voices) endpoint. Required if `audio` is not provided."
           },
           "audio": {
             "type": "string",
             "format": "uri",
-            "description": "URL of an audio file to use directly (instead of generating from text). Max 5 minutes."
+            "description": "URL of an audio file to use directly (instead of generating from text). Max 5 minutes, or 3 minutes with `scenes`."
           },
           "avatarModel": {
             "type": "string",
             "enum": [
+              "expressive",
+              "studio",
               "premium",
-              "standard"
+              "standard",
+              "scenes"
             ],
             "default": "premium",
-            "description": "Avatar model. `premium` has the highest quality lip-sync, for finished videos. `standard` is the lower-cost option, for drafts and longer videos. Both make 480p or 720p, except that `premium` keeps the resolution of a `video` and ignores `resolution`."
+            "description": "How the video is made. `expressive` (recommended for images) has natural gestures and lively expressions. `studio` keeps the picture closest to the photo. `premium` has natural movement from an `image` and the highest quality lip-sync for a `video`. `standard` has the lowest price. `scenes` shows the person from the `image` speaking in the places you describe in `scenes`. `expressive`, `studio`, and `scenes` take an `image` only. On the Free plan, use `standard`."
+          },
+          "scenes": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 6,
+            "items": {
+              "$ref": "#/components/schemas/TalkingVideoScene"
+            },
+            "description": "The scenes of the video, in order. Required with `\"avatarModel\": \"scenes\"`, and only allowed with it. Each scene can be up to 30 seconds long."
+          },
+          "aspectRatio": {
+            "type": "string",
+            "enum": [
+              "9:16",
+              "3:4",
+              "1:1",
+              "16:9"
+            ],
+            "default": "9:16",
+            "description": "Shape of a video made with `scenes`. With the other models, the video has the shape of its `image` or `video`."
           },
           "resolution": {
             "type": "string",
             "enum": [
               "480p",
-              "720p"
+              "720p",
+              "1080p"
             ],
-            "default": "480p",
-            "description": "Output video resolution."
+            "description": "Output video resolution. `expressive` makes `1080p`; `studio` makes `720p` or `1080p`; `premium` and `standard` make `480p` or `720p`; `scenes` makes `720p`. If you omit it, you get the smallest resolution of the model. A resolution the model doesn't make returns a 400 error. With a `video`, `premium` keeps the resolution of that video."
           },
           "generateCaptions": {
             "type": "boolean",
@@ -6206,6 +6269,54 @@
           "captionColor": {
             "type": "string",
             "description": "Highlight color for captions (hex code)."
+          },
+          "captionStyle": {
+            "type": "string",
+            "enum": [
+              "punch",
+              "headline"
+            ],
+            "description": "With `generateCaptions`, captions with big key words, picked by AI. In `punch` they pop in between small lines; in `headline` they stand wide and heavy under a small line. Omit it for the usual captions: a few words at a time, with the spoken one in color."
+          },
+          "captionPlacement": {
+            "type": "string",
+            "enum": [
+              "front",
+              "behind"
+            ],
+            "default": "front",
+            "description": "With `generateCaptions`, whether the captions are in front of the person or behind them. `behind` costs 0.5 credits more per second, requires a paid plan, and works for videos of up to 2 minutes. If the person fills most of the picture, the captions stay in front and the extra credits are returned."
+          }
+        }
+      },
+      "TalkingVideoScene": {
+        "type": "object",
+        "required": [
+          "place"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "What is said in this scene. Required for every scene if `audio` is not provided. With `audio`, send the words of the recording for every scene or for none."
+          },
+          "place": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Where the person is, such as \"a busy street in the evening\"."
+          },
+          "clothes": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "What the person wears. Omit it for the clothes in the `image`."
+          },
+          "movement": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "What the person does while speaking, such as \"walks slowly and gestures\"."
+          },
+          "startsAt": {
+            "type": "number",
+            "description": "Only with `audio`, for scenes without `text`: the second of the recording at which this scene starts. The scene changes at a pause close to it. Send it for every scene after the first, or for none to divide the recording evenly at its pauses."
           }
         }
       },

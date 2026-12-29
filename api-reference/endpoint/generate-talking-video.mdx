@@ -10,9 +10,27 @@ openapi: 'POST /api/generate-talking-video'
 3. **Poll** the [Get Video](/api-reference/endpoint/get-video) endpoint every 15–30 seconds until `status` is `completed` or `failed`
 4. **Download** the completed video from the `url` field
 
+Processing typically takes **1–5 minutes** depending on audio length and resolution. With `expressive` or `studio`, a script longer than about 90 seconds can take 5–15 minutes. Captions behind the person add several minutes.
+
 <Note>
-Talking video generation requires a **paid plan**. Processing typically takes **1–5 minutes** depending on audio length and resolution.
+On the Free plan, send `"avatarModel": "standard"`, which makes 480p videos. The other models and resolutions require a **paid plan**.
 </Note>
+
+## Resolutions and credits
+
+Each model makes its own resolutions. You're charged per second of audio:
+
+| `avatarModel` | From an `image` | From a `video` |
+|---|---|---|
+| `expressive` | 2 credits at `1080p` | Not supported |
+| `studio` | 4 credits at `720p`, 6 at `1080p` | Not supported |
+| `premium` (default) | 3 credits at `480p`, 7 at `720p` | 3 credits, at the video's own resolution |
+| `standard` | 1 credit at `480p`, 2 at `720p` | 1 credit at `480p`, 3 at `720p` |
+| `scenes` | 4 credits at `720p` | Not supported |
+
+`scenes` has a launch price of 2 credits per second through December 31, 2026 (UTC). It's charged for at least 3 seconds per scene, so a video with four scenes is charged for at least 12 seconds.
+
+If you omit `resolution`, you get the smallest one the model makes. A resolution the model doesn't make, or a `video` sent to `expressive`, `studio`, or `scenes`, returns a `400` error that names the ones you can use.
 
 ## Input combinations
 
@@ -22,6 +40,19 @@ Talking video generation requires a **paid plan**. Processing typically takes **
 | `image` | `audio` | Animates the face with provided audio |
 | `video` | `text` + `voiceID` | Generates speech, then lip-syncs the video |
 | `video` | `audio` | Lip-syncs the video with provided audio |
+| `image` + `scenes` | `text` in each scene + `voiceID` | Generates speech, then shows the person speaking in each place |
+| `image` + `scenes` | `audio` | Shows the person speaking in each place with provided audio |
+
+## Scenes
+
+With `"avatarModel": "scenes"`, the `image` only shows who the person is. They speak in the places you describe, and can wear other clothes in each. Send 1 to 6 `scenes`. Each needs a `place` and can be up to 30 seconds long, so a video can be up to 3 minutes.
+
+When a scene changes depends on what you send:
+
+- **`text` in every scene, with a `voiceID`**: one voice reads all of it, and the scene changes at the pause between two texts.
+- **`audio`**: the recording is divided evenly, at pauses in the speech. To choose the moments yourself, give every scene after the first a `startsAt`, in seconds. Or give every scene the words said in it as `text`.
+
+`aspectRatio` sets the shape of the video. If one scene can't be made, for example because a content check refuses the photo, the words, or a description, the whole video fails and its credits are returned.
 
 ## Voice IDs
 
@@ -31,4 +62,4 @@ Use the [Get TTS Voices](/api-reference/endpoint/get-tts-voices) endpoint to dis
 
 - **Image**: minimum 512x512 pixels
 - **Video**: .mp4 or .mov format, 3–300 seconds
-- **Audio**: max 5 minutes
+- **Audio**: max 5 minutes, or 3 minutes with `scenes`
