@@ -6309,7 +6309,7 @@
             "items": {
               "$ref": "#/components/schemas/TalkingVideoScene"
             },
-            "description": "The scenes of the video, in order. Required with `\"avatarModel\": \"scenes\"`, and only allowed with it. Each scene can be up to 30 seconds long."
+            "description": "The scenes of the video, in order. Required with `\"avatarModel\": \"scenes\"`, and only allowed with it. Each scene can be up to 60 seconds long, and all of them together up to 3 minutes."
           },
           "aspectRatio": {
             "type": "string",
