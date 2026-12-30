@@ -5,7 +5,7 @@ openapi: 'POST /api/generate-image'
 
 ## Generate or edit an image
 
-- **Text-to-image** — Provide `prompt` + `model`. The `model` picks the generator (e.g. `Nano Banana 2`, `OpenAI GPT Image 2.5 Flare Medium`).
+- **Text-to-image** — Provide `prompt` + `model`. The `model` picks the generator (e.g. `Nano Banana 2`, `OpenAI GPT Image 2.6 Flare Medium`).
 - **Editing / reference image** — Provide `prompt` + `image` (or `images`). With no explicit `action`, this selects **Edit Image with AI**. Pick the editor with `editModel`, or with `model` when it is one of the edit models. Other actions, such as background removal, have their own behavior.
 
 <Note>
@@ -13,7 +13,7 @@ With an image and no `action`, the editor is:
 
 1. `editModel`, when you send it. An unknown value returns a `400` error.
 2. Otherwise `model`, when it is one of the `editModel` values. `model: "Nano Banana Pro"` edits with Nano Banana Pro.
-3. Otherwise the default editor, currently `OpenAI GPT Image 2.5 Flare Medium`. A `model` that only generates new images is ignored for edits, so send `editModel` if you'd rather get an error.
+3. Otherwise the default editor, currently `OpenAI GPT Image 2.6 Flare Medium`. A `model` that only generates new images is ignored for edits, so send `editModel` if you'd rather get an error.
 
 Without an `action`, `editModel: "Qwen Image"` also selects the default editor; send `action: "Edit Image with AI"` with it to edit with Qwen Image. With that action and no `editModel`, the editor is `Qwen Image` and `model` isn't used. Text-to-image defaults to `model: "Nano Banana 2"`.
 </Note>
@@ -53,8 +53,9 @@ curl -X POST https://easy-peasy.ai/api/generate-image \
 ## Model naming notes
 
 - **GPT Image 2** is exposed as three quality tiers — use the exact strings `OpenAI GPT Image 2 Low`, `OpenAI GPT Image 2 Medium`, or `OpenAI GPT Image 2 High`. There is no bare `"GPT Image 2"` value.
-- **GPT Image 2.5** uses exact quality names such as `OpenAI GPT Image 2.5 Flare Medium` and `OpenAI GPT Image 2.5 Sunburst High`. The schemas list all available tiers.
-- **New image models** include `Nano Banana 2 Lite`, `Seedream 5.0 Pro`, `Muse Image`, `Grok Imagine 2.0`, `WAN 2.7`, and others listed below. The generation and editing lists differ.
+- **GPT Image 2.6** and **GPT Image 2.5** use exact quality names such as `OpenAI GPT Image 2.6 Flare Medium` and `OpenAI GPT Image 2.6 Sunburst High`. The schemas list all available tiers.
+- **GPT Image 1** and **GPT Image 1.5** have been switched off by OpenAI. Requests that still name them run on `OpenAI GPT Image 2.6 Flare Low`, or on `OpenAI GPT Image 2.6 Flare High` with `useHD: true`. Update older integrations to a listed model.
+- **New image models** include `Nano Banana 3`, `Seedream 5.5`, `Muse Image 2`, `MiniMax H3 Image`, `Kling Image 4.0`, and others listed below. The generation and editing lists differ.
 - **Reve** is `REVE` for text-to-image (`model`), and `Reve` / `Reve Fast` for editing (`editModel`). There is no `"Reve 2.0"`.
 - Model names are matched **exactly** — always send a value as listed in the schema enums below. An unrecognized `editModel` returns a `400` error; an unrecognized `model` may fall back to a default generator (or, when editing, the default editor), so a typo can silently produce the wrong model.
 

@@ -41,7 +41,7 @@ videoProperties.aspectRatio.enum = [...new Set(videos.flatMap(model => model.opt
 const imageProperties = spec.components.schemas.ImageGenerationRequest.properties;
 // Older titles still have explicit branches in generate-image.ts. Keep this
 // list separate from the current catalog so a removed model is reviewed.
-const legacyImageModels = ['OpenAI GPT Image 1', 'OpenAI GPT Image 1.5',
+const legacyImageModels = [
   'Midjourney V6', 'Midjourney V7', 'FLUX 1.1 Pro', 'Flux.1 Krea', 'Stable Diffusion 3.0',
 ];
 imageProperties.model.enum = [...new Set([...images.models, ...legacyImageModels])];
@@ -66,7 +66,10 @@ function input(model) {
 function family(model) {
   if (/^Wan/i.test(model.title)) return 'WAN';
   if (model.title.startsWith('Gemini')) return 'Gemini Omni';
+  if (model.title.startsWith('HappyWan')) return 'HappyWan';
   if (model.title.startsWith('Happy')) return 'Happy Horse';
+  if (model.title.startsWith('HeyGen')) return 'HeyGen Video 1.0';
+  if (/^PixVerse/i.test(model.title)) return 'PixVerse';
   return model.title.split(' ')[0];
 }
 function mediaLimit(config, countKey) {
@@ -92,7 +95,7 @@ The tables below are generated from the app's video catalog. They describe the s
 
 ## Choose settings
 
-- Send \`duration\` as a **string**, such as \`"5"\` or \`"8s"\`. A range means every whole second in that range. A comma-separated list means only those durations.
+- Send \`duration\` in seconds, as a string or a whole number: \`8\`, \`"8"\`, and \`"8s"\` mean the same. A range means every whole second in that range. A comma-separated list means only those durations.
 - Send an explicitly listed \`resolution\` and \`aspectRatio\` when the model offers them. \`2k\` and \`4k\` use a lowercase \`k\`. **Omit** a setting marked “Provider-specific” or “From input”.
 - If you omit \`duration\`, the API selects five seconds when listed, otherwise the first configured duration, or five seconds when no duration list is configured. Provider-specific models may use their own output length. Explicit settings make requests more predictable.
 - “First image” requires \`image\`. A model that accepts a last image also accepts \`tailImage\` alongside \`image\`. Supply both when you want first-to-last-frame interpolation.
@@ -133,7 +136,7 @@ for (const v of videos.filter(v => v.options.supportsReferenceImages || v.option
   page += `| ${code(v.title)} | ${o.referenceImageConfig?.maxImages || '—'} | ${mediaLimit(o.referenceVideoConfig, 'maxVideos')} | ${mediaLimit(o.referenceAudioConfig, 'maxAudios')} |\n`;
 }
 page += `
-Veo reference images are optional on the variants listed above. For \`Gemini Omni Flash Reference\` video editing, the output follows the input clip's duration. Input requirements still apply when a model offers reference images alongside a first-frame mode.
+Veo reference images are optional on the variants listed above. When a \`Gemini Omni Flash\` reference model edits a video, the output follows the input clip's duration. Input requirements still apply when a model offers reference images alongside a first-frame mode.
 
 ## Free plan settings
 
@@ -181,8 +184,7 @@ const editModelsSnippet = `${generatedNote}- **Every plan:** ${editNames(editFor
 // provider order, same "{n}x" / "Unlimited" labels. The `multiplier` shown
 // there is display data; the page explains the plan rules that change it.
 const chat = catalog('src/constants/chatModels.ts');
-const providerOrder = ['OpenAI', 'Anthropic', 'Google', 'xAI', 'Meta', 'Deepseek',
-  'Perplexity', 'Mistral AI', 'Moonshot', 'Qwen'];
+const providerOrder = chat.CHAT_MODEL_PROVIDER_ORDER;
 const visibleChatModels = chat.chatModels.filter(model => !model.hidden);
 const chatProviders = [...new Set(visibleChatModels.map(model => model.provider || 'Other'))]
   .sort((a, b) => {
@@ -260,11 +262,25 @@ const familyName = model => {
   const base = model.title.replace(/ (Image|Reference|First-Last Frame|Text)$/, '');
   return FAMILY_ALIASES[base] || base;
 };
-const PIN_PREFIXES = ['minimax/h3/', 'bytedance/seedance-2.0/fast/', 'bytedance/seedance-2.0-mini/',
-  'bytedance/seedance-2.5/', 'black-forest-labs/flux-3/', 'alibaba/wan-3.0/'];
-const pinRank = model => {
-  const rank = PIN_PREFIXES.findIndex(prefix => model.model.startsWith(prefix));
-  return rank === -1 ? PIN_PREFIXES.length : rank;
+// The pins of getVideoModelChoices in that file, first to last. Families that
+// share a line keep the catalog's order.
+const PINNED_FAMILIES = [
+  ['Muse Video 2'],
+  ['MiniMax H3'],
+  ['HappyWan'],
+  ['HappyWan Prime'],
+  ['Seedance 2.0 Fast'],
+  ['Seedance 2.0 Mini'],
+  ['Seedance 2.6', 'Seedance 2.6 Flash'],
+  ['Seedance 2.5', 'Seedance 2.5 Turbo', 'Seedance 2.5 Flash'],
+  ['Kling 4.0', 'Kling 4.0 Keyframes'],
+  ['FLUX 3', 'FLUX 3 Max', 'FLUX 3 Max Keyframes'],
+  ['WAN 3.0', 'WAN 3.0 Prime'],
+  ['Gemini Omni Flash 1.2'],
+];
+const pinRank = name => {
+  const rank = PINNED_FAMILIES.findIndex(line => line.includes(name));
+  return rank === -1 ? PINNED_FAMILIES.length : rank;
 };
 const quality = value => value.replace(/k$/, 'K');
 const RESOLUTION_ORDER = ['360p', '480p', '720p', '768p', '1080p', '2k', '4k'];
@@ -299,11 +315,12 @@ function priceLabel(model) {
 const families = new Map();
 videos.forEach((model, index) => {
   const name = familyName(model);
-  if (!families.has(name)) families.set(name, { name, index, rank: pinRank(model), models: [] });
-  const family = families.get(name);
-  family.rank = Math.min(family.rank, pinRank(model));
-  family.models.push(model);
+  if (!families.has(name)) families.set(name, { name, index, rank: pinRank(name), models: [] });
+  families.get(name).models.push(model);
 });
+for (const name of PINNED_FAMILIES.flat().filter(name => !families.has(name))) {
+  console.warn(`Pinned video family missing from the catalog: ${name}`);
+}
 let videoModelsSnippet = generatedNote.replace('image catalog', 'video catalog')
   + '| Model | Starts from | Length | Quality | Credits | Free plan |\n| --- | --- | --- | --- | --- | --- |\n';
 // Reference limits for /videos/references, one row per family that takes
