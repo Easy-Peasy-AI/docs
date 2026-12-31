@@ -1,6 +1,6 @@
 ---
 title: 'Tools'
-description: 'The 40 tools of the Easy-Peasy.AI MCP server, with their parameters.'
+description: 'The 41 tools of the Easy-Peasy.AI MCP server, with their parameters.'
 ---
 
 Your assistant picks these tools by itself. This page is for people who build with them, or want to know exactly what an app can do.
@@ -39,6 +39,7 @@ The tools use the documented [REST API](/api-reference/introduction) and the sam
 | `get_usage` | Shows what is left on your plan | Free |
 | `get_guide` | Teaches your assistant how to do a job well | Free |
 | `get_account` | Checks that the connection works | Free |
+| `send_feedback` | Tells our team what's broken or missing | Free |
 | [`list_agents`](#your-ai-agents) and nine more | Read your AI agents | Free |
 
 - **Credits** are your image & video credits, and **characters** are your text-to-speech characters.
@@ -374,6 +375,18 @@ The dashboard calls the writing generators **tools**. Here they're templates, an
   </Accordion>
   <Accordion title="get_account" icon="user">
     Takes no parameters and returns `{ "connected": true }`. It doesn't return your name, email address, or keys.
+  </Accordion>
+  <Accordion title="send_feedback" icon="message">
+    Sends a short report to our team. Your assistant should say what it would write and wait for your yes. The tool is marked as an action that can't be undone, so your app can ask you too.
+
+    | Parameter | Type | Description |
+    | --- | --- | --- |
+    | `kind` * | string | `problem`, `missing`, `idea`, or `opinion`. |
+    | `title` * | string | What it's about in one line, up to 300 characters. |
+    | `details` | string | What was tried and what happened, up to 2,000 characters. |
+    | `tool` | string | The tool it's about, such as `generate_video`. |
+
+    We keep a report for 90 days, with your account and the name of your app. Links, email addresses, file names, and long numbers are taken out before we save it.
   </Accordion>
 </AccordionGroup>
 

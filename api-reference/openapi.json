@@ -6582,6 +6582,135 @@
           }
         }
       }
+    },
+    "/api/send-feedback": {
+      "post": {
+        "summary": "Send Feedback",
+        "operationId": "sendFeedback",
+        "description": "Tells our team about a problem, something you miss, an idea, or what you think. It uses no credits. Up to 10 requests a minute and 10 reports in 24 hours.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendFeedbackRequest"
+              },
+              "examples": {
+                "missing": {
+                  "summary": "Ask for something new",
+                  "value": {
+                    "kind": "missing",
+                    "title": "A webhook when a video is ready",
+                    "details": "We poll every few seconds now. A call to our server would be simpler.",
+                    "tool": "generate-video",
+                    "app": "Example Studio"
+                  }
+                },
+                "idea": {
+                  "summary": "Share an idea",
+                  "value": {
+                    "kind": "idea",
+                    "title": "Say in Get Usage how many videos the credits are enough for"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Our team has the report",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SendFeedbackResponse"
+                },
+                "example": {
+                  "status": "received"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A field is missing or can’t be used. The error says which.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "Send title: what it is about, in one line."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing or wrong.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "Invalid API key"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account is blocked, or the key can’t read this.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "Your account is blocked. Please contact support."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests, or this account has sent 10 reports in the last 24 hours.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "Too many requests. Please wait a minute and try again."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Something went wrong on our side. Try again in a moment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "Something went wrong. Please try again."
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The report wasn’t saved, so nobody has it. Try again later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "The report could not be kept, so nobody has it. Please try again later. To reach a person, write to https://easy-peasy.ai/support."
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -10359,7 +10488,7 @@
               "Restore old photo",
               "Nano Banana 3"
             ],
-            "example": "Crisp"
+            "default": "Crisp"
           },
           "scaleFactor": {
             "type": "integer",
@@ -10893,6 +11022,62 @@
             "type": "string",
             "format": "date-time",
             "description": "When the page and the address stop working, 30 minutes after they were made."
+          }
+        }
+      },
+      "SendFeedbackRequest": {
+        "type": "object",
+        "required": [
+          "kind",
+          "title"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "problem",
+              "missing",
+              "idea",
+              "opinion"
+            ],
+            "description": "- `problem`: something failed, came out wrong, or was confusing\n- `missing`: something you need and can’t do yet\n- `idea`: a way to make it better\n- `opinion`: what you think of it, good or bad"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 300,
+            "description": "What it’s about, in one line."
+          },
+          "details": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "What you tried, what happened, and what should have happened."
+          },
+          "tool": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "The endpoint or tool it’s about, such as `generate-video`."
+          },
+          "app": {
+            "type": "string",
+            "maxLength": 60,
+            "default": "API",
+            "description": "The name of your app, for our team."
+          }
+        }
+      },
+      "SendFeedbackResponse": {
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "received",
+              "already_received"
+            ],
+            "description": "`already_received` means this account sent the same report in the last 24 hours. It counts once."
           }
         }
       }

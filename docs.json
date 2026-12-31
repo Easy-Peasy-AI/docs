@@ -329,6 +329,12 @@
               "api-reference/endpoint/list-agent-suggestions",
               "api-reference/endpoint/chat-with-bot"
             ]
+          },
+          {
+            "group": "Feedback",
+            "pages": [
+              "api-reference/endpoint/send-feedback"
+            ]
           }
         ]
       }

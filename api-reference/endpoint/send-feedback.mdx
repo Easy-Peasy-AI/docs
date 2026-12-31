@@ -1,0 +1,22 @@
+---
+title: 'Send Feedback'
+openapi: 'POST /api/send-feedback'
+---
+
+Tell our team when something in the API is broken, confusing, or missing. AI apps use the same endpoint through the [`send_feedback`](/mcp/tools#your-files-and-your-plan) tool.
+
+```bash
+curl --fail-with-body -X POST https://easy-peasy.ai/api/send-feedback \
+  -H "x-api-key: YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "kind": "missing",
+    "title": "A webhook when a video is ready",
+    "details": "We poll every few seconds now. A call to our server would be simpler.",
+    "tool": "generate-video"
+  }'
+```
+
+Write about the product, not about people: no names, contact details, or file contents. Links, email addresses, file names, and long numbers are taken out before we save the report. We keep it for 90 days, with your account and the name of your app.
+
+Nobody answers a report. If you need help, [contact support](https://easy-peasy.ai/support).

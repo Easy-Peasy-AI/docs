@@ -20,7 +20,7 @@ curl --fail-with-body --max-time 120 -X POST https://easy-peasy.ai/api/magic-ups
 
 | `mode` | What it does | Size |
 | --- | --- | --- |
-| `Crisp` | Keeps the image as it is, and makes it sharper | `scaleFactor` `2` or `4` |
+| `Crisp` (default) | Keeps the image as it is, and makes it sharper | `scaleFactor` `2` or `4` |
 | `Creative` | Adds detail that wasn't there | `scaleFactor` `2` or `4`, up to 4,096 pixels on the longer side |
 | `Restore old photo` | Repairs the faces in an old or blurry photo | Always at least twice as large |
 | `Nano Banana 3` | Redraws the image | `resolution` `4K` or `8K` |
@@ -37,7 +37,7 @@ The first three modes answer with the finished image and status `200`. Give your
 
 | Response | What to do |
 | --- | --- |
-| `400` | Change what the message names: the size, or an image that can't be read or gets too large. |
+| `400` | Change what the message names: the mode, the size, or an image that can't be read or gets too large. |
 | `401` | Check your API key. The same status means you're out of credits: read the message, or ask [Get Usage](/api-reference/endpoint/get-usage). |
 | `403` | Upgrade to a paid plan. If the account is blocked, contact support. |
 | `500` or a network timeout | Look in [List Media](/api-reference/endpoint/list-media) before you send the request again. The image may be there. |
