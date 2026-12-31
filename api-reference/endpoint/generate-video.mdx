@@ -8,7 +8,7 @@ openapi: 'POST /api/generate-video'
 The API supports MiniMax H3 Max, MiniMax H3, Seedance 2.5, Gemini Omni Flash 1.1, FLUX 3, WAN 3.0, Grok Imagine 1.5, and other video families. Use the [video model reference](/api-reference/video-models) to choose an exact variant and its supported inputs, durations, and resolutions.
 
 <Note>
-The REST API requires `model`. The [MCP `generate_video` tool](/mcp/tools) defaults to `MiniMax H3 Max` when you omit it. REST fields use camelCase, such as `aspectRatio` and `referenceImages`; MCP uses `aspect_ratio` and `reference_images`.
+The REST API requires `model`. When you omit it, the [MCP `generate_video` tool](/mcp/tools) uses `MiniMax H3 Max`, or `Seedance 2.0 Mini` on the Free plan. REST fields use camelCase, such as `aspectRatio` and `referenceImages`; MCP uses `aspect_ratio` and `reference_images`.
 </Note>
 
 ## Create a video
