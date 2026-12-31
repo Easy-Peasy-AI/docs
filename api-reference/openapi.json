@@ -5776,7 +5776,7 @@
                           "endpoint": "/api/generate-image",
                           "field": "model",
                           "suggested_model": "Nano Banana 3",
-                          "note": "Making images through the API needs a paid plan.",
+                          "note": "With an API key, and in Claude Code or Codex, this needs a paid plan. In a connected app such as ChatGPT or Claude, the Free plan has the models without paid_plan_only in most countries: one image at a time, not in 4K or 8K, and a new one in 1:1, or in 3:4 or 4:3 where the model has it.",
                           "models": 83
                         },
                         {
@@ -5784,6 +5784,7 @@
                           "endpoint": "/api/generate-video",
                           "field": "model",
                           "suggested_model": "MiniMax H3 Max",
+                          "suggested_on_free_plan": "Seedance 2.0 Mini",
                           "models": 55
                         },
                         {
@@ -5861,6 +5862,7 @@
                       "endpoint": "/api/generate-video",
                       "field": "model",
                       "suggested_model": "MiniMax H3 Max",
+                      "suggested_on_free_plan": "Seedance 2.0 Mini",
                       "model": {
                         "name": "Seedance 2.6",
                         "description": "ByteDance's newest video model: fast action that stays clear, richer light and depth, and prompts followed down to the second, in takes of up to 30 seconds at up to 4K with native sound.",
@@ -6001,6 +6003,11 @@
                   "words": {
                     "used": 18240,
                     "unlimited": true
+                  },
+                  "api_tokens": {
+                    "used": 412000,
+                    "included": 3000000,
+                    "left": 2588000
                   },
                   "speech_characters": {
                     "used": 36000,
@@ -10731,6 +10738,11 @@
             "format": "date-time",
             "description": "When the allowances start again."
           },
+          "trial_ends_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When your free trial ends. A trial includes fewer image & video credits than the plan. Left out when you’re not in one."
+          },
           "image_credits": {
             "allOf": [
               {
@@ -10746,6 +10758,14 @@
               }
             ],
             "description": "Words written by the tools and Marky."
+          },
+          "api_tokens": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Allowance"
+              }
+            ],
+            "description": "Tokens for texts made with an API key or in a connected app: these stop when none are left. On paid plans, texts made in the dashboard count toward them too. Left out when they can’t be counted at the moment."
           },
           "speech_characters": {
             "allOf": [
@@ -10808,6 +10828,10 @@
                   "type": "string",
                   "description": "A good first choice."
                 },
+                "suggested_on_free_plan": {
+                  "type": "string",
+                  "description": "A good first choice on the Free plan, when it doesn’t have `suggested_model`."
+                },
                 "note": {
                   "type": "string",
                   "description": "What to know about plans and prices."
@@ -10846,6 +10870,10 @@
           "suggested_model": {
             "type": "string",
             "description": "A good first choice."
+          },
+          "suggested_on_free_plan": {
+            "type": "string",
+            "description": "A good first choice on the Free plan, when it doesn’t have `suggested_model`."
           },
           "note": {
             "type": "string",
