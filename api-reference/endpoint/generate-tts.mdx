@@ -2,3 +2,54 @@
 title: 'Generate Text-to-Speech'
 openapi: 'POST /api/generate-text-to-speech'
 ---
+
+## Read a text aloud
+
+Pick a voice with [Get TTS Voices](/api-reference/endpoint/get-tts-voices) and send the text. The finished audio is at `url`.
+
+```bash
+curl --fail-with-body --max-time 120 -X POST https://easy-peasy.ai/api/generate-text-to-speech \
+  -H "x-api-key: YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "voiceID": "21m00Tcm4TlvDq8ikWAM",
+    "text": "Welcome to our studio. Your class starts at six."
+  }'
+```
+
+## Use several voices
+
+Send a `dialogue` instead of `voiceID` and `text`. Each line has its own voice, and you get one recording.
+
+```bash
+curl --fail-with-body --max-time 120 -X POST https://easy-peasy.ai/api/generate-text-to-speech \
+  -H "x-api-key: YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "dialogue": [
+      { "voiceID": "21m00Tcm4TlvDq8ikWAM", "text": "Welcome back to the show." },
+      { "voiceID": "pNInz6obpgDQGcFmaJgB", "text": "Good to be here." }
+    ]
+  }'
+```
+
+## Read a long text
+
+The request waits for the audio, so a text can be up to 10,000 characters. Send `"async": true` for up to 50,000 characters, or 20,000 as `wav`. The answer comes at once, as an `audio` record:
+
+```json
+{
+  "audio": {
+    "id": 5530,
+    "kind": "speech",
+    "status": "processing",
+    "text": "Chapter one. It was still dark when the first train left the station.",
+    "used_characters": 68,
+    "created_at": "2026-12-31T08:30:00.000Z"
+  }
+}
+```
+
+Poll [Get Audio](/api-reference/endpoint/get-audio) with the `id` every 5 seconds until `audio.status` is `completed` or `failed`.
+
+See [Audio limits](/audio/limits) for how characters are counted.

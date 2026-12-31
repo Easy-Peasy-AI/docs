@@ -1,0 +1,25 @@
+---
+title: 'Upscale Video'
+openapi: 'POST /api/upscale-video'
+---
+
+Send a video that's already in your account: its `videoId`, or the `videoUrl` of a file you [uploaded](/api-reference/endpoint/create-upload). The file must be an MP4 or MOV of up to 100 MB.
+
+```bash
+curl --fail-with-body -X POST https://easy-peasy.ai/api/upscale-video \
+  -H "x-api-key: YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "videoId": 12345,
+    "resolution": "4k",
+    "upscaleModel": "standard"
+  }'
+```
+
+Save the returned `id` and poll [Get Video](/api-reference/endpoint/get-video) every 15–30 seconds until `status` is `completed` or `failed`. Long clips take longer.
+
+To see what a run uses, send the clip's length and the size you want:
+
+```bash
+curl 'https://easy-peasy.ai/api/get-models?type=video_upscale&model=standard&resolution=4k&source_seconds=20'
+```

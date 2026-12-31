@@ -3,13 +3,21 @@ title: 'Get Image'
 openapi: 'GET /api/get-image'
 ---
 
-Use this endpoint when Generate Image returns an image record whose `image_url` is empty, or to retrieve an existing image. Pass its `id` as the camelCase query parameter `imageId`.
+Use this endpoint to wait for an image that's still being made, or to retrieve an existing one. You get such an `id` from [Generate Image](/api-reference/endpoint/generate-image) with `async`, from [Upscale Image](/api-reference/endpoint/upscale-image), or from [List Media](/api-reference/endpoint/list-media). Pass it as the camelCase query parameter `imageId`.
 
 ```bash
 curl --fail-with-body 'https://easy-peasy.ai/api/get-image?imageId=12345' \
   -H 'x-api-key: YOUR_API_KEY'
 ```
 
-The response is a single object. Read `image_url` at the top level. Use the same account's API key that created the image.
+The response is a single object. Use the same account's API key that created the image.
 
-For pending images, poll every 15–30 seconds with a bounded timeout. Stop on HTTP errors and retain the ID on timeout. This endpoint has no normalized job status field, so an empty URL alone cannot distinguish processing from a failed generation. Do not automatically submit another paid generation when polling stops.
+| `status` | What it means |
+| --- | --- |
+| `processing` | The image is still being made. Check again in 5 seconds. |
+| `completed` | The image is at `image_url`. |
+| `failed` | The image couldn't be made. `error` says why, and the credits are returned. Stop polling. |
+
+HTTP 404 means the image is missing, deleted, or not in this account. Some failed images are deleted and return 404 instead of `failed`; their credits are returned too.
+
+Give your polling a deadline, and keep the ID when it passes. A timeout on your side doesn't cancel the image, and sending the request again makes a second one.

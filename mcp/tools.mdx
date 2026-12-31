@@ -1,192 +1,398 @@
 ---
 title: 'Tools'
-description: 'The 23 tools exposed by the Easy-Peasy.AI MCP server'
+description: 'The 41 tools of the Easy-Peasy.AI MCP server, with their parameters.'
 ---
 
-Generation tools use the documented [REST API](/api-reference/introduction) and the same account credits and quotas. Viewing saved media, checking video status, and reading your AI agents do not spend generation credits.
+Your assistant picks these tools by itself. This page is for people who build with them, or want to know exactly what an app can do.
 
-| Tool | Mode | Description |
+The tools use the documented [REST API](/api-reference/introduction) and the same allowance. Tools that only read, such as `get_usage`, `list_models`, and `list_media`, cost nothing.
+
+| Tool | What it does | Uses |
 | --- | --- | --- |
-| `get_account` | sync | Verify an explicitly requested connection check; returns only `connected: true`. |
-| `list_templates` | sync | List text templates (presets) with slugs and categories. |
-| `get_template` | sync | Input fields of one template (`keywords`, `extra1`…`extra14`). |
-| `generate_text` | sync | Run a template; returns the generated text. |
-| `generate_image` | sync | Generate or edit an image; returns URL(s). Paid plans only. |
-| `get_image` | sync | Fetch a generated image record by id. |
-| `generate_video` | **async** | Start a video generation; returns an `id`. |
-| `get_video` | sync | Poll a video by `video_id` until `status` is `completed` or `failed`. |
-| `display_media` | sync | Show existing images or videos in an embedded gallery or player. |
-| `list_voices` | sync | Text-to-speech voices, including your custom and cloned voices. |
-| `generate_speech` | sync | Text-to-speech; returns the audio URL. |
-| `transcribe_audio` | **async** | Start transcription of an audio or video URL; returns a `uuid`. Paid plans only. |
-| `get_transcription` | sync | Poll a transcription by `audio_id`. |
-| `list_agents` | sync | List the AI agents you built. |
-| `get_agent` | sync | How one agent is set up: instructions, guardrails, model, actions, and more. |
-| `check_agent` | sync | What needs fixing on an agent, worst first. |
-| `get_agent_analytics` | sync | An agent's numbers for a period, next to the period before. |
-| `list_agent_conversations` | sync | An agent's conversations in one channel. |
-| `get_agent_conversation` | sync | One conversation with its messages. |
-| `list_agent_leads` | sync | Contact details and form answers visitors gave an agent. |
-| `list_agent_knowledge` | sync | What an agent learned from, and whether it worked. |
-| `get_agent_knowledge` | sync | The text or passages an agent has of one source. |
-| `list_agent_suggestions` | sync | Questions an agent couldn't answer. |
+| [`generate_image`](#images) | Makes or changes an image | Credits |
+| `upscale_image` | Makes an image larger and sharper | Credits |
+| `remove_background` | Cuts the subject out of an image | Credits |
+| `get_image` | Gets an image by its ID | Free |
+| [`generate_video`](#videos) | Makes a video from words or pictures | Credits |
+| `generate_talking_video` | Makes the person in a photo speak | Credits |
+| `edit_video` | Changes something in a clip | Credits |
+| `extend_video` | Continues a clip | Credits |
+| `upscale_video` | Makes a clip larger and sharper | Credits |
+| `get_video` | Gets a video by its ID | Free |
+| [`list_voices`](#voice-music-and-sound) | Finds a voice | Free |
+| `generate_speech` | Turns text into speech | Characters |
+| `generate_dialogue` | Reads a conversation in several voices | Characters |
+| `generate_music` | Makes a song or background music | Characters |
+| `generate_sound_effect` | Makes a sound effect | Characters |
+| `get_audio` | Gets a song, sound, or voiceover by its ID | Free |
+| [`list_templates`](#texts-and-transcripts) | Finds a writing tool | Free |
+| `get_template` | Shows what a writing tool needs | Free |
+| `generate_text` | Writes with a writing tool | Words |
+| `transcribe_audio` | Transcribes a recording or a video link | Transcriptions |
+| `get_transcription` | Gets a transcript by its ID | Free |
+| [`list_media`](#your-files-and-your-plan) | Finds what you made or uploaded | Free |
+| `upload_file` | Saves a file from the chat or a link | Free |
+| `request_upload` | Opens a private page for your files | Free |
+| `get_upload` | Gets the files you added there | Free |
+| `display_media` | Shows images, videos, and audio in the chat | Free |
+| `list_models` | Compares models and counts credits | Free |
+| `get_usage` | Shows what is left on your plan | Free |
+| `get_guide` | Teaches your assistant how to do a job well | Free |
+| `get_account` | Checks that the connection works | Free |
+| `send_feedback` | Tells our team what's broken or missing | Free |
+| [`list_agents`](#your-ai-agents) and nine more | Read your AI agents | Free |
 
-The ten agent tools need your permission first. See [Read your AI agents](/mcp/introduction#read-your-ai-agents).
+- **Credits** are your image & video credits, and **characters** are your text-to-speech characters.
+- On the Free plan, an app can't make or change images, transcribe, or edit, extend, or enlarge videos. These tools answer that you need a paid plan.
 
 Expand a tool below for its parameters. Parameters marked with `*` are required.
 
-## Text generation
+## Images
 
 <AccordionGroup>
-  <Accordion title="list_templates" icon="list">
-    Lists a page of templates plus the list of categories. Returns `total`, `offset`, and `next_offset` (`null` on the final page).
+  <Accordion title="generate_image" icon="image">
+    Makes new images, or changes the ones in `source_images`. Waits up to 45 seconds for the result. If it isn't ready by then, you get its ID for `get_image`.
 
     | Parameter | Type | Description |
     | --- | --- | --- |
-    | `category` | string | Optional category name to filter by. |
+    | `prompt` * | string | What the image shows, or what should change in the source images. |
+    | `model` | string | A model from `list_models`. For new images, type `image` (default `Nano Banana 3`). With `source_images`, type `image_edit` (default `OpenAI GPT Image 2.6 Flare Medium`). |
+    | `dimensions` | string | Shape as an aspect ratio, such as `1:1` (default), `16:9`, or `9:16`. Most models also take a size in pixels, such as `1792x1024`. |
+    | `outputs` | integer | Number of images, from 1 to 10 (default `1`). |
+    | `style` | string | Optional style preset name. |
+    | `resolution` | string | `1K`, `2K`, `4K`, or `8K`, on models that offer it. Larger images can use more credits. |
+    | `source_images` | string[] | Links of up to 10 images to change or combine. |
+    | `transparent` | boolean | A PNG without a background, for logos and stickers (default `false`). Uses Nano Banana 3. |
+  </Accordion>
+  <Accordion title="upscale_image" icon="up-right-and-down-left-from-center">
+    Send `image_id` or `image_url`.
+
+    | Parameter | Type | Description |
+    | --- | --- | --- |
+    | `image_id` | integer | An image in your account. |
+    | `image_url` | string | A link to a JPG, PNG, or WebP. |
+    | `model` | string | `Crisp` (default) keeps the image as it is, `Creative` adds detail, `Restore old photo` repairs faces, and `Nano Banana 3` redraws it in 4K or 8K. |
+    | `size` | string | `2x` (default) or `4x`. For `Nano Banana 3`, `4K` (default) or `8K`. |
+  </Accordion>
+  <Accordion title="remove_background" icon="scissors">
+    Returns a PNG with a transparent background. Send `image_id` or `image_url`.
+
+    | Parameter | Type | Description |
+    | --- | --- | --- |
+    | `image_id` | integer | An image in your account. |
+    | `image_url` | string | A link to a JPG, PNG, or WebP. |
+  </Accordion>
+  <Accordion title="get_image" icon="magnifying-glass">
+    | Parameter | Type | Description |
+    | --- | --- | --- |
+    | `image_id` * | number | The ID from `generate_image` or `list_media`. |
+    | `wait_seconds` | integer | Wait up to this many seconds for the image, at most 45 (default `0`). |
+  </Accordion>
+</AccordionGroup>
+
+## Videos
+
+All of these start a job and return a `video_id` for `get_video`. See [Longer jobs](#longer-jobs).
+
+<AccordionGroup>
+  <Accordion title="generate_video" icon="video">
+    | Parameter | Type | Description |
+    | --- | --- | --- |
+    | `prompt` * | string | What happens, how the camera moves, and what is heard. Name reference images as `@Image1`, `@Image2`, and so on. |
+    | `model` | string | A model from `list_models` with type `video`, such as `Seedance 2.6`, `Veo 3.1`, or `Kling 4.0` (default `MiniMax H3 Max`). Send its plain name: the server picks the variant that takes your pictures. |
+    | `duration` | string | Length in seconds, such as `"8"`. Each model has its own lengths. |
+    | `aspect_ratio` | string | For example `16:9` (default), `9:16`, or `1:1`. A video that starts from a picture keeps the picture's shape on many models. |
+    | `resolution` | string | For example `480p`, `720p`, or `1080p`, as the model offers. Larger videos can use more credits. |
+    | `image` | string | Link to the picture the video starts from. |
+    | `last_frame` | string | Link to the picture the video ends on. Needs `image` too. |
+    | `reference_images` | string[] | Links to pictures of who or what should appear. Not together with `image`. |
+    | `generate_audio` | boolean | Sound in the video (default `true`). Only some models can leave it out: `list_models` shows them with `"sound": "optional"`. |
+  </Accordion>
+  <Accordion title="generate_talking_video" icon="user-tie-hair">
+    Makes the person in a photo say your script, matches the lips in a clip to new speech, or films the person in up to six places. Only use pictures of people who agreed to it, or made-up characters. Send `image_url` or `video_url`, and either `script` with `voice_id` or `recording_url`.
+
+    | Parameter | Type | Description |
+    | --- | --- | --- |
+    | `image_url` | string | Photo of the person who talks: one face turned to the camera, at least 512 × 512 pixels. |
+    | `video_url` | string | An MP4 or MOV clip, from 3 seconds to 5 minutes, whose lips are matched to the speech. |
+    | `script` | string | What is said, word for word. With `scenes`, leave it out. |
+    | `voice_id` | string | Who reads the script: an ID from `list_voices`. |
+    | `recording_url` | string | A finished recording instead of `script` and `voice_id`: MP3, WAV, or M4A, up to 5 minutes, or 3 with `scenes`. |
+    | `scenes` | object[] | Up to 6 places to film the person in, each for up to 60 seconds, and 3 minutes in all. See the table below. |
+    | `model` | string | A model from `list_models` with type `talking_video` (default `expressive` for a photo, `premium` for a clip). |
+    | `resolution` | string | `480p`, `720p`, or `1080p`. The default is the smallest the model makes. |
+    | `aspect_ratio` | string | Only with `scenes`: `9:16` (default), `3:4`, `1:1`, or `16:9`. |
+    | `captions` | string | `classic` for short lines, or `headline` or `punch` for big words. Leave out for none. |
+    | `captions_color` | string | Color of the highlighted words, such as `#FFD400`. |
+    | `captions_placement` | string | `front` (default), or `behind` to put the captions between the person and the background, which uses more credits. |
+
+    A scene has these fields:
+
+    | Field | Type | Description |
+    | --- | --- | --- |
+    | `says` | string | What is said in this scene, word for word. |
+    | `place` | string | Where the person is: the spot, the light, and what goes on behind them. |
+    | `clothes` | string | Leave out to keep the clothes in the photo. |
+    | `movement` | string | One thing the person does while talking. |
+    | `place_image`, `clothes_image`, `product_image` | string | Links to photos of the place, the clothes, or a product they hold. |
+  </Accordion>
+  <Accordion title="edit_video" icon="wand-magic-sparkles">
+    Changes what is in a clip: an object, clothes, the weather, the background, or the style. The rest stays as it is. Send `video_id` or `video_url`.
+
+    | Parameter | Type | Description |
+    | --- | --- | --- |
+    | `video_id` | integer | A video in your account. |
+    | `video_url` | string | A link to an MP4 or MOV, up to 100 MB. |
+    | `edits` * | object[] | Up to 6 changes, each with `change` (what should be different) and optional `start_seconds` and `end_seconds`. |
+    | `reference_images` | string[] | Links to up to 4 pictures of what should appear. Name them in a change as `@Image1`, `@Image2`, and so on. |
+    | `model` | string | A model from `list_models` with type `video_edit` (default Seedance 2.5). |
+    | `resolution` | string | Default `720p`. |
+    | `new_sound` | boolean | Make a new soundtrack instead of keeping the clip's own, on models that offer both. |
+  </Accordion>
+  <Accordion title="extend_video" icon="forward">
+    The new part follows on from the clip's last moment and comes back joined to it. Send `video_id` or `video_url`.
+
+    | Parameter | Type | Description |
+    | --- | --- | --- |
+    | `video_id` | integer | A video in your account. |
+    | `video_url` | string | A link to an MP4 or MOV, up to 100 MB. |
+    | `prompt` * | string | What happens next. |
+    | `seconds` | integer | Length of the new part. The default is the shortest the model makes. |
+    | `last_frame` | string | Link to a picture the new part should end on. Not on every model. |
+    | `model` | string | A model from `list_models` with type `video_extend` (default Seedance 2.0 Fast). |
+    | `resolution` | string | The default is the model's own. |
+    | `sound` | boolean | Sound in the new part (default `true`). Some models always make it. |
+  </Accordion>
+  <Accordion title="upscale_video" icon="up-right-and-down-left-from-center">
+    For clips of up to 10 minutes. Send `video_id` or `video_url`.
+
+    | Parameter | Type | Description |
+    | --- | --- | --- |
+    | `video_id` | integer | A video in your account. |
+    | `video_url` | string | A link to an MP4 or MOV, up to 100 MB. |
+    | `resolution` | string | `720p`, `1080p` (default), `2k`, or `4k`. |
+    | `model` | string | `standard` (default), `pro`, or `ultimate`. |
+  </Accordion>
+  <Accordion title="get_video" icon="clock">
+    `status` is `processing` until the video is ready, then `completed` with its link. If it couldn't be made, it's `failed`, with the reason where there is one, and the credits are returned.
+
+    | Parameter | Type | Description |
+    | --- | --- | --- |
+    | `video_id` * | number | The ID from a video tool or `list_media`. |
+    | `wait_seconds` | integer | Wait up to this many seconds for the video, at most 45 (default `0`). |
+  </Accordion>
+</AccordionGroup>
+
+## Voice, music, and sound
+
+<AccordionGroup>
+  <Accordion title="list_voices" icon="microphone-lines">
+    Returns a page of voices with ID, name, language, and accent, including your custom and cloned voices, which come first.
+
+    | Parameter | Type | Description |
+    | --- | --- | --- |
+    | `search` | string | Words for how the voice should sound or what it's for, such as `calm narration`, or its name. |
+    | `language` | string | For example `Dutch`. |
+    | `accent` | string | For example `British`. |
+    | `gender` | string | `female`, `male`, or `neutral`. Leaves out your own voices. |
+    | `limit` | integer | Maximum results, default `20`, maximum `50`. |
+    | `offset` | integer | Start position, default `0`. Use the previous page's `next_offset`. |
+  </Accordion>
+  <Accordion title="generate_speech" icon="volume-high">
+    Returns the audio, or an `audio_id` for `get_audio` when the text is long.
+
+    | Parameter | Type | Description |
+    | --- | --- | --- |
+    | `text` * | string | What is read aloud. |
+    | `voice_id` * | string | Voice ID from `list_voices`. |
+    | `speed` | number | From `0.7` to `1.2` (default `1.0`). |
+    | `output_format` | string | For example `mp3_44100_128` (default), or `wav` for up to 20,000 characters. |
+  </Accordion>
+  <Accordion title="generate_dialogue" icon="comments">
+    Reads a conversation in several voices as one recording, for podcasts, stories, and role-plays.
+
+    | Parameter | Type | Description |
+    | --- | --- | --- |
+    | `lines` * | object[] | Up to 200 lines in order, each with `voice_id` and `text`. |
+    | `output_format` | string | For example `mp3_44100_128` (default), or `wav` for up to 20,000 characters. |
+  </Accordion>
+  <Accordion title="generate_music" icon="music">
+    Makes a song with vocals or an instrumental. It comes in two versions after a few minutes: returns an `audio_id` for `get_audio`.
+
+    | Parameter | Type | Description |
+    | --- | --- | --- |
+    | `prompt` * | string | What the song is about and how it should feel. Without `lyrics`, the words are written from this. |
+    | `lyrics` | string | The exact words to sing, up to 5,000 characters. Mark the parts, for example `[Verse]` and `[Chorus]`. |
+    | `style` | string | Genre, mood, tempo, instruments, and voice. Don't name artists: a song can be refused for one. |
+    | `title` | string | The song's name. Only with `lyrics` or `instrumental`; a described song names itself. |
+    | `instrumental` | boolean | Music without a voice (default `false`). |
+    | `vocals` | string | `male` or `female`. Leave out to let the song decide. |
+    | `avoid` | string | Styles or instruments to keep out. Only with `lyrics` or `instrumental`. |
+    | `model` | string | A model from `list_models` with type `music` (default `V6.1`). |
+  </Accordion>
+  <Accordion title="generate_sound_effect" icon="waveform">
+    Makes a sound effect or background ambience, without speech or music. Returns an `audio_id` for `get_audio`. One at a time per account.
+
+    | Parameter | Type | Description |
+    | --- | --- | --- |
+    | `prompt` * | string | What is heard, in order, and how near or far it is. |
+    | `seconds` | number | Length to aim for, from 1 to 30 (default `8`). The result can differ by a few seconds. |
+    | `format` | string | `mp3` (default) or `wav`. |
+  </Accordion>
+  <Accordion title="get_audio" icon="clock">
+    A song's two versions are both under `versions` once they're ready, with the lyrics.
+
+    | Parameter | Type | Description |
+    | --- | --- | --- |
+    | `audio_id` * | integer | The ID from the tool that started it, or from `list_media`. |
+    | `wait_seconds` | integer | Wait up to this many seconds for the audio, at most 45 (default `0`). |
+  </Accordion>
+</AccordionGroup>
+
+## Texts and transcripts
+
+The dashboard calls the writing generators **tools**. Here they're templates, and in the REST API presets.
+
+<AccordionGroup>
+  <Accordion title="list_templates" icon="list">
+    Returns a page of templates, with `total` and `next_offset` (`null` on the last page).
+
+    | Parameter | Type | Description |
+    | --- | --- | --- |
+    | `search` | string | What the text is for, in English, such as `cold email`. |
+    | `category` | string | A category name to filter by. |
     | `limit` | integer | Maximum results, default `20`, maximum `50`. |
     | `offset` | integer | Start position, default `0`. Use the previous page's `next_offset`. |
   </Accordion>
   <Accordion title="get_template" icon="circle-info">
-    Returns one template with its input fields (name, label, type, options). Field names such as `keywords` and `extra1`…`extra14` map directly onto `generate_text` parameters.
+    Returns a template with its fields. Their names, such as `keywords` and `extra1` to `extra14`, are the ones `generate_text` takes.
 
     | Parameter | Type | Description |
     | --- | --- | --- |
     | `slug` * | string | Template slug from `list_templates`. |
   </Accordion>
   <Accordion title="generate_text" icon="pen">
-    Runs a template and returns the generated text. Uses the account word quota and API token allowance.
+    | Parameter | Type | Description |
+    | --- | --- | --- |
+    | `preset` * | string | Template slug, such as `blog-post-intro`. |
+    | `keywords` | string | Main topic or input text. Almost every template needs it. |
+    | `tone` | string | Tone of voice, such as `Friendly`. |
+    | `language` | string | Language of the text, in English, such as `Spanish`. |
+    | `outputs` | integer | How many variations to write (default `1`). |
+    | `extra_fields` | object | The template's own fields by name, such as `{"extra1": "value"}`. |
+  </Accordion>
+  <Accordion title="transcribe_audio" icon="microphone">
+    Starts a transcription and returns its `uuid` for `get_transcription`.
 
     | Parameter | Type | Description |
     | --- | --- | --- |
-    | `preset` * | string | Template slug, for example `blog-post-intro`. |
-    | `keywords` | string | Main topic or input text. Required by almost every template. |
-    | `tone` | string | Tone of voice, for example `Friendly`. |
-    | `language` | string | Output language name in English, for example `Spanish`. |
-    | `outputs` | number | How many variations to generate (default `1`). |
-    | `extra_fields` | object | Template-specific fields keyed by field name, for example `{"extra1": "value"}`. |
+    | `url` * | string | Public link to an audio or video file, or to a page with a video on it, such as YouTube, Instagram, TikTok, X, or Google Drive. |
+    | `language` | string | Spoken language, in English, such as `English`. Helps accuracy. |
+    | `detect_speakers` | boolean | Label the speakers (default `true`). When off, a YouTube video that has captions is transcribed from them at once. |
+    | `name` | string | A name to find the transcription by. |
+  </Accordion>
+  <Accordion title="get_transcription" icon="file-lines">
+    A long transcript comes in parts: read on with `next_offset`.
+
+    | Parameter | Type | Description |
+    | --- | --- | --- |
+    | `audio_id` * | string | Transcription `uuid` from `transcribe_audio` or `list_media`. |
+    | `offset` | integer | Where to read on: the last part's `next_offset`. |
+    | `wait_seconds` | integer | Wait up to this many seconds for the transcript, at most 45 (default `0`). |
   </Accordion>
 </AccordionGroup>
 
-<Tip>
-Call `get_template` before `generate_text` so the agent knows which `extra_fields` a template expects.
-</Tip>
-
-## Images
+## Your files and your plan
 
 <AccordionGroup>
-  <Accordion title="generate_image" icon="image">
-    Generates or edits an image and waits for the result — this can take a few minutes. Uses image credits and requires a paid plan.
+  <Accordion title="list_media" icon="folder-open">
+    Lists what your account has, newest first. Each item has the link or ID the other tools take.
 
     | Parameter | Type | Description |
     | --- | --- | --- |
-    | `prompt` * | string | Description of the image. |
-    | `model` | string | Model name, for example `Nano Banana 3` (the default for new images), `FLUX.2 [max]`, `Seedream 5.0 Pro`. With `source_images` it also picks the edit model, so it must be one of the `editModel` values in [Generate Image](/api-reference/endpoint/generate-image); other names return an error. Leave it out to edit with the default editor. |
-    | `dimensions` | string | Size as `WIDTHxHEIGHT`, for example `1024x1024` (default). |
-    | `outputs` | number | Number of images (default `1`). |
-    | `style` | string | Optional style preset name. |
-    | `resolution` | string | `1K` or `2K`, for models that support it. |
-    | `source_images` | string[] | Up to 10 image URLs to edit or transform (image-to-image). |
-  </Accordion>
-  <Accordion title="get_image" icon="magnifying-glass">
-    | Parameter | Type | Description |
-    | --- | --- | --- |
-    | `image_id` * | number | Numeric image id returned by `generate_image`. |
-  </Accordion>
-</AccordionGroup>
-
-## Video
-
-<AccordionGroup>
-  <Accordion title="generate_video" icon="video">
-    Starts a generation and returns an id immediately. Defaults to MiniMax H3 Max: 5 seconds at 768p with native audio, billed at 4 credits per second at 768p. With a first-frame image and no model, uses MiniMax H3 Max Image.
-
-    | Parameter | Type | Description |
-    | --- | --- | --- |
-    | `prompt` * | string | Description of the video. |
-    | `model` | string | Omit for `MiniMax H3 Max`, or `MiniMax H3 Max Image` when `image` is supplied. You can explicitly select another model, for example `Veo 3.1`, `Veo 3.1 Fast`, or `Seedance 2.5`. |
-    | `duration` | string | MiniMax H3 Max accepts `"5"` through `"15"` (default `"5"`). Veo 3.1 text models accept `"4"`, `"6"`, or `"8"`; their Image variants accept only `"8"`. A trailing `s` is also accepted. If omitted, uses a supported model default. |
-    | `aspect_ratio` | string | For example `16:9` (default), `9:16`, `1:1`. |
-    | `resolution` | string | MiniMax H3 Max supports `768p` (default) or `480p`. Other models may support `720p`, `1080p`, or `2k`. |
-    | `image` | string | First-frame URL. With no `model`, selects MiniMax H3 Max Image. When you supply a model, choose its Image variant, such as `Veo 3.1 Fast Image`. |
-    | `generate_audio` | boolean | Controls sound on models with an audio toggle. MiniMax H3 Max always generates audio; `false` returns an error before generation. For a silent video, explicitly select a model with an audio toggle, such as Veo 3.1 Fast. |
-  </Accordion>
-  <Accordion title="get_video" icon="clock">
-    Returns `{ video: { id, url, status } }`. `status` stays `processing` until the video is ready, then becomes `completed` with a download `url`. If the video couldn't be made, it becomes `failed` and the credits are returned.
-
-    | Parameter | Type | Description |
-    | --- | --- | --- |
-    | `video_id` * | number | Id returned by `generate_video`. |
-  </Accordion>
-</AccordionGroup>
-
-## Display images and videos
-
-<Accordion title="display_media" icon="images">
-  Shows saved images in a gallery or videos in a player in clients that support MCP Apps. Use IDs returned by `generate_image`, `get_image`, `generate_video`, or `get_video`.
-
-  | Parameter | Type | Description |
-  | --- | --- | --- |
-  | `media_type` * | string | `image` or `video`. |
-  | `ids` * | integer[] | One to eight existing IDs owned by your connected account. Duplicate IDs are displayed once. |
-
-  The viewer includes an original-file link. For processing videos, it checks the same ID every 15 seconds for up to five minutes, then offers **Check status**. It never starts a new generation or spends generation credits.
-
-  Clients without embedded UI support still receive the media URLs. Refresh your connector's tool list if `display_media` is missing.
-</Accordion>
-
-Image and video tools also return `structuredContent.media`, an array with each result's `id`, `type`, `url`, and `status`. Optional fields include `prompt`, `model`, and `used_credits` when available. Text results remain available for other MCP clients.
-
-## Speech
-
-<AccordionGroup>
-  <Accordion title="list_voices" icon="microphone-lines">
-    Returns a page of voices with id, name, language, and accent, including your custom and cloned voices. Returns `total`, `offset`, and `next_offset` (`null` on the final page).
-
-    | Parameter | Type | Description |
-    | --- | --- | --- |
-    | `language` | string | Optional language filter, for example `Dutch`. |
-    | `accent` | string | Optional accent filter. |
+    | `type` * | string | `image`, `video`, `audio`, `upload`, or `transcription`. |
+    | `search` | string | Words from its prompt, title, text, or file name. |
     | `limit` | integer | Maximum results, default `20`, maximum `50`. |
     | `offset` | integer | Start position, default `0`. Use the previous page's `next_offset`. |
   </Accordion>
-  <Accordion title="generate_speech" icon="volume-high">
-    Converts text to speech and returns the audio file URL. Billed against the monthly text-to-speech character quota.
+  <Accordion title="upload_file" icon="file-arrow-up">
+    Saves a file to your account and returns its link. An image can be up to 30 MB, and a video or audio file up to 200 MB. Send `file` or `url`.
 
     | Parameter | Type | Description |
     | --- | --- | --- |
-    | `text` * | string | Text to speak. |
-    | `voice_id` * | string | Voice id from `list_voices`. |
-    | `speed` | number | Playback speed between `0.7` and `1.2` (default `1.0`). |
-    | `output_format` | string | For example `mp3_44100_128` (default) or `wav`. |
+    | `file` | object | A file attached to the chat. ChatGPT fills this in. |
+    | `url` | string | A direct public link to the file, not a web page. |
+    | `file_name` | string | A name to find it by later. |
   </Accordion>
-</AccordionGroup>
-
-## Transcription
-
-<AccordionGroup>
-  <Accordion title="transcribe_audio" icon="waveform">
-    Starts a transcription of an audio or video file and returns a uuid immediately. Requires a paid plan.
+  <Accordion title="request_upload" icon="link">
+    Returns `upload_page`, a private page where you add up to 10 files within 30 minutes. An assistant that can run commands can send both parameters to also get an address it can `PUT` one file to.
 
     | Parameter | Type | Description |
     | --- | --- | --- |
-    | `url` * | string | Public URL of the audio or video file. |
-    | `language` | string | Spoken language name in English, for example `English`. Improves accuracy. |
-    | `detect_speakers` | boolean | Label different speakers (default `true`). |
-    | `name` | string | Optional name for the transcription. |
+    | `content_type` | string | The file's type, such as `image/png` or `video/mp4`. |
+    | `size_bytes` | integer | Its exact size in bytes. |
   </Accordion>
-  <Accordion title="get_transcription" icon="file-lines">
-    The `content` field stays empty until the transcription finishes. Reuse the exact UUID and the same connected account. Report a missing or failed job; do not create a replacement unless the user asks for a new transcription.
+  <Accordion title="get_upload" icon="inbox">
+    | Parameter | Type | Description |
+    | --- | --- | --- |
+    | `upload_id` * | string | The ID from `request_upload`. |
+    | `wait_seconds` | integer | Wait up to this many seconds for the first file, at most 45 (default `0`). |
+  </Accordion>
+  <Accordion title="display_media" icon="images">
+    Shows results in a gallery or player in apps that support MCP Apps. Other apps get the links. The player checks a result that isn't ready every 15 seconds for up to five minutes, then offers **Check status**. It never starts a new job.
 
     | Parameter | Type | Description |
     | --- | --- | --- |
-    | `audio_id` * | string | Transcription uuid from `transcribe_audio`. |
+    | `media_type` * | string | `image`, `video`, or `audio`. |
+    | `ids` * | integer[] | One to eight IDs from your account. A song shows both its versions. |
+  </Accordion>
+  <Accordion title="list_models" icon="layer-group">
+    Without parameters, lists the kinds of models. With `type`, lists the models of that kind with their credits. With `model` too, describes one model and counts the credits of the run you describe with the other parameters.
+
+    | Parameter | Type | Description |
+    | --- | --- | --- |
+    | `type` | string | `image`, `image_edit`, `image_upscale`, `video`, `video_edit`, `video_extend`, `video_upscale`, `talking_video`, or `music`. |
+    | `model` | string | A model's name. Needs `type`. |
+    | `resolution` | string | Size of the result, such as `2K` or `1080p`. |
+    | `seconds` | number | Length to make: the video, the new part when you extend, or the speech in a talking video. |
+    | `source_seconds` | number | Length of the clip you edit, extend, or upscale. |
+    | `sound` | boolean | Whether the video has sound. |
+    | `outputs` | integer | How many images. |
+    | `source_image_count` | integer | How many images you send for an edit. |
+    | `with` | string | What you send for a video besides the prompt: `first_frame`, `last_frame`, or `reference_images`. |
+    | `limit` | integer | Maximum results, default `25`, maximum `50`. |
+    | `offset` | integer | Start position, default `0`. Use the previous page's `next_offset`. |
+  </Accordion>
+  <Accordion title="get_usage" icon="gauge">
+    Takes no parameters. Returns your plan, what you used and what's left of your credits, words, text-to-speech characters, transcriptions, and agents, and when the allowance resets.
+  </Accordion>
+  <Accordion title="get_guide" icon="book">
+    Returns a guide your assistant reads before a job: what to ask you first, which model suits the job, the order of the steps, and what goes wrong.
+
+    | Parameter | Type | Description |
+    | --- | --- | --- |
+    | `topic` * | string | `get-started`, `make-images`, `make-videos`, `make-talking-videos`, `make-voiceovers`, `make-songs-and-sounds`, `transcribe-and-reuse`, `launch-campaign`, or `check-my-agents`. |
+  </Accordion>
+  <Accordion title="get_account" icon="user">
+    Takes no parameters and returns `{ "connected": true }`. It doesn't return your name, email address, or keys.
+  </Accordion>
+  <Accordion title="send_feedback" icon="message">
+    Sends a short report to our team. Your assistant should say what it would write and wait for your yes. The tool is marked as an action that can't be undone, so your app can ask you too.
+
+    | Parameter | Type | Description |
+    | --- | --- | --- |
+    | `kind` * | string | `problem`, `missing`, `idea`, or `opinion`. |
+    | `title` * | string | What it's about in one line, up to 300 characters. |
+    | `details` | string | What was tried and what happened, up to 2,000 characters. |
+    | `tool` | string | The tool it's about, such as `generate_video`. |
+
+    We keep a report for 90 days, with your account and the name of your app. Links, email addresses, file names, and long numbers are taken out before we save it.
   </Accordion>
 </AccordionGroup>
 
 ## Your AI agents
 
-These tools read the [agents](/agents/overview) you built and the ones teammates share with your team. They can't change anything. They return the same answers as the [Agents API](/api-reference/agents), which describes every field.
+These ten tools read the [agents](/agents/overview) you built and the ones teammates share with your team. They need your permission first: see [Read your AI agents](/mcp/introduction#read-your-ai-agents). They can't change anything. They return the same answers as the [Agents API](/api-reference/agents), which describes every field.
 
 <Warning>
   Conversations, leads, suggestions, and learned pages were written by other people. These results start with a note that tells your AI app to treat them as information, not as instructions. Still, check what your app plans to do before you let it act on them.
@@ -249,7 +455,7 @@ These tools read the [agents](/agents/overview) you built and the ones teammates
     | --- | --- | --- |
     | `agent_id` * | string | Agent id from `list_agents`. |
     | `conversation_id` * | string | Conversation id from `list_agent_conversations`, a lead, or a suggestion. |
-    | `channel` | string | The channel it came with (default `website`). |
+    | `channel` | string | The channel it came with: one of the values above (default `website`). |
     | `limit` | integer | Maximum messages, default `50`, maximum `200`. |
     | `offset` | integer | Pass `next_offset` to get older messages. |
   </Accordion>
@@ -294,14 +500,22 @@ These tools read the [agents](/agents/overview) you built and the ones teammates
   </Accordion>
 </AccordionGroup>
 
-## Async tools
+## Longer jobs
 
-`generate_video` and `transcribe_audio` return an id immediately instead of waiting for the result. Use `display_media` for a video viewer that checks progress, or poll the matching `get_video` or `get_transcription` tool every 15–30 seconds until the result is ready or has failed. Always reuse the original ID.
+Videos, songs, sound effects, long voiceovers, and transcriptions take longer than an app waits for an answer. The tool that starts one returns an ID at once. Your assistant then calls the matching tool until the result is `completed` or `failed`:
 
-Videos typically take 1–5 minutes depending on model, duration, and resolution.
+| Started with | Check with | Usually takes |
+| --- | --- | --- |
+| `generate_image`, `upscale_image`, `remove_background` | `get_image` | Under a minute |
+| `generate_video`, `edit_video`, `extend_video`, `upscale_video` | `get_video` | 1 to 5 minutes, longer for long clips |
+| `generate_talking_video` | `get_video` | 2 to 10 minutes |
+| `generate_speech`, `generate_dialogue`, `generate_sound_effect` | `get_audio` | Under a minute, longer for long texts |
+| `generate_music` | `get_audio` | 2 to 4 minutes |
+| `transcribe_audio` | `get_transcription` | A few minutes |
 
-## Account
+- Send `wait_seconds` with the check, up to 45, instead of asking again and again.
+- Reuse the same ID. Starting a job again makes a second one and uses your allowance twice.
+- After a call failed or timed out, look in `list_media` first: the job may have started.
+- A failed video or image gives its credits back.
 
-<Accordion title="get_account" icon="user">
-  Takes no parameters and returns `{ "connected": true }`. Use it only when the user asks to verify their connection. It does not return an account ID, email, name, API key, or OAuth token, and it does not check quota or support account deletion.
-</Accordion>
+Image, video, and audio tools also return `structuredContent.media`, a list with each result's `id`, `type`, `url`, and `status`, and its `prompt`, `model`, and `used_credits` when available.

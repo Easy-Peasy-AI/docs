@@ -1,16 +1,12 @@
 ---
-title: 'MCP Server'
-description: 'Connect Claude, Cursor, Windsurf, and other AI agents to Easy-Peasy.AI with the Model Context Protocol'
+title: 'MCP server'
+description: 'Connect ChatGPT, Claude, Cursor, and other AI apps to your Easy-Peasy.AI account, and make images, videos, voices, and more from the chat.'
 ---
 
-## Overview
-
-Easy-Peasy.AI runs a remote [MCP (Model Context Protocol)](https://modelcontextprotocol.io) server, so AI agents can use the platform directly — generate text from templates, create images and videos, synthesize speech, transcribe audio, and look at how the AI agents you built are doing.
-
-Any MCP-capable client works: Claude, Claude Code, Cursor, Windsurf, ChatGPT connectors, or your own agent.
+The Easy-Peasy.AI [MCP (Model Context Protocol)](https://modelcontextprotocol.io) server lets AI apps work in your account. Connect an app once, then ask for what you need in your own words: a product photo, a clip, a voiceover, a song, a transcript, or a report on the AI agents you built. The result comes back in the same chat and stays in your account.
 
 <Columns cols={2}>
-  <Card title="Endpoint" icon="link">
+  <Card title="Server address" icon="link">
     `https://easy-peasy.ai/mcp`
   </Card>
   <Card title="Transport" icon="bolt">
@@ -19,89 +15,222 @@ Any MCP-capable client works: Claude, Claude Code, Cursor, Windsurf, ChatGPT con
 </Columns>
 
 <Note>
-All usage is billed to your account exactly like the [REST API](/api-reference/introduction) — same credits, word quotas, and plan limits.
+  What an app makes uses your plan's allowance, the same as in the dashboard and the [REST API](/api-reference/introduction). Making and changing images, transcribing, and editing, extending, or enlarging videos through an app need a paid plan. Everything else also works on the Free plan, within its limits.
 </Note>
 
-## Authentication
+## Connect your app
 
-You can connect in one of two ways.
+You sign in to Easy-Peasy.AI and approve the app. You don't need an API key. The same steps are on [easy-peasy.ai/mcp](https://easy-peasy.ai/mcp) and in [**Settings** > **API/MCP**](https://easy-peasy.ai/settings/api), with a button that opens your app where it has one.
 
-<AccordionGroup>
-  <Accordion title="OAuth sign-in (recommended)" icon="right-to-bracket">
-    The server implements the MCP authorization spec, so clients like claude.ai and Claude Desktop discover the flow automatically. Paste the URL, click **Connect**, sign in to Easy-Peasy.AI, and approve. No key handling.
-  </Accordion>
-  <Accordion title="API key" icon="key">
-    Send your API key — the same one used by the REST API — as an `x-api-key` header or as `Authorization: Bearer YOUR_API_KEY`. Use this for clients that read headers from a config file.
+### ChatGPT
 
-    <Card title="Get your API key" icon="key" href="https://easy-peasy.ai/settings/api">
-      Generate an API key from your Easy-Peasy.AI settings page.
-    </Card>
-  </Accordion>
-</AccordionGroup>
+1. Open [Easy-Peasy.AI in the ChatGPT plugin directory](https://chatgpt.com/plugins/plugin_asdk_app_6a7335210b048191acbc18b77c0cb47a) and install it.
+2. Choose **Connect**, sign in to Easy-Peasy.AI, and click **Approve**.
+3. Ask for what you need. Type `@Easy-Peasy.AI` in a chat to make sure ChatGPT uses it.
 
-## Connect your client
+OpenAI checks every new tool before ChatGPT gets it, so the newest ones can arrive there a little later.
 
-### Claude (claude.ai and Claude Desktop)
+### Claude
 
-1. Go to **Settings → Connectors → Add custom connector**.
-2. Paste `https://easy-peasy.ai/mcp` and click **Add**.
-3. Click **Connect**, sign in to Easy-Peasy.AI, and approve access.
+1. Open [Claude with our address filled in](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Easy-Peasy.AI&connectorUrl=https%3A%2F%2Feasy-peasy.ai%2Fmcp), check it, and choose **Add**.
+2. Choose **Connect**, sign in to Easy-Peasy.AI, and click **Approve**.
+
+The connector belongs to your Claude account, so it works in the desktop app too. On Team and Enterprise plans, an owner has to add it first.
 
 ### Claude Code
 
+Run this in your terminal, then sign in to Easy-Peasy.AI in the browser window that opens and approve:
+
 ```bash
-claude mcp add easy-peasy --transport http https://easy-peasy.ai/mcp \
-  --header "x-api-key: YOUR_API_KEY"
+claude mcp add -t http -s user easy-peasy https://easy-peasy.ai/mcp
+claude mcp login easy-peasy
 ```
 
-### Cursor, Windsurf, and generic `mcp.json`
+### Codex
 
-```json
+Run this in your terminal, then sign in to Easy-Peasy.AI in the browser window that opens and approve:
+
+```bash
+codex mcp add easy-peasy --url https://easy-peasy.ai/mcp
+codex mcp login easy-peasy
+```
+
+### Cursor
+
+1. Open [Cursor with our server filled in](https://cursor.com/link/mcp/install?name=easy-peasy&config=eyJ1cmwiOiJodHRwczovL2Vhc3ktcGVhc3kuYWkvbWNwIn0%3D) and choose **Install**.
+2. Sign in to Easy-Peasy.AI when Cursor asks you to, and approve.
+
+Cursor is now called Grok Build. The button and the settings file are the same.
+
+### VS Code
+
+1. Open [VS Code with our server filled in](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522easy-peasy%2522%252C%2522type%2522%253A%2522http%2522%252C%2522url%2522%253A%2522https%253A%252F%252Feasy-peasy.ai%252Fmcp%2522%257D) and choose **Install**.
+2. Sign in to Easy-Peasy.AI when VS Code asks you to, and approve.
+
+### Windsurf
+
+Windsurf is now called Devin Desktop.
+
+1. Add this to `mcp_config.json`. It's in `~/.config/devin`, or in `%APPDATA%\devin` on Windows.
+
+   ```json
+   {
+     "mcpServers": {
+       "easy-peasy": {
+         "url": "https://easy-peasy.ai/mcp",
+         "transport": "http"
+       }
+     }
+   }
+   ```
+
+2. Open **Customize** > **MCPs**, choose **Authenticate**, sign in to Easy-Peasy.AI, and approve.
+
+### Antigravity
+
+1. Open **Plugins** > **Installed** > **MCP Servers**, choose **Add MCP Server**, and then **Custom**.
+2. Paste `https://easy-peasy.ai/mcp`, choose **Continue**, and then **Add**.
+3. Choose **Authenticate**, sign in to Easy-Peasy.AI, and approve. Then paste the code you get into Antigravity.
+
+### Gemini CLI
+
+1. Run this in your terminal:
+
+   ```bash
+   gemini mcp add -t http -s user easy-peasy https://easy-peasy.ai/mcp
+   ```
+
+2. Start Gemini CLI and send `/mcp auth easy-peasy`. Then sign in to Easy-Peasy.AI and approve.
+
+### Meta Muse
+
+Muse builds the connection by itself from a message. Copy the message from the **Meta Muse** tab in [**Settings** > **API/MCP**](https://easy-peasy.ai/settings/api) and send it to Muse. When Muse asks for your API key, paste the key into its secure prompt, never into the chat.
+
+### Another app
+
+Look for connectors or MCP servers in the app's settings, add a custom one, and paste `https://easy-peasy.ai/mcp`. If the app asks for a type, choose **Streamable HTTP**. Sign in to Easy-Peasy.AI when it asks you to, and approve.
+
+## Connect with an API key
+
+Use a key for a server or a script, where nobody can sign in. Create one in [**Settings** > **API/MCP**](https://easy-peasy.ai/settings/api) and send it as an `x-api-key` header, or as `Authorization: Bearer YOUR_API_KEY`. Treat it like a password.
+
+<CodeGroup>
+```bash Claude Code
+claude mcp add -t http -s user easy-peasy https://easy-peasy.ai/mcp -H "x-api-key: YOUR_API_KEY"
+```
+
+```toml Codex: ~/.codex/config.toml
+[mcp_servers.easy-peasy]
+url = "https://easy-peasy.ai/mcp"
+http_headers = { "x-api-key" = "YOUR_API_KEY" }
+```
+
+```json Cursor: ~/.cursor/mcp.json
 {
   "mcpServers": {
     "easy-peasy": {
       "url": "https://easy-peasy.ai/mcp",
-      "headers": {
-        "x-api-key": "YOUR_API_KEY"
-      }
+      "headers": { "x-api-key": "YOUR_API_KEY" }
     }
   }
 }
 ```
 
-### Claude Desktop config file
-
-Claude Desktop connects best through **Settings → Connectors** (OAuth, above). If you prefer the config file with an API key, bridge the connection with [`mcp-remote`](https://www.npmjs.com/package/mcp-remote):
-
-```json
+```json VS Code: ~/.copilot/mcp-config.json
 {
   "mcpServers": {
     "easy-peasy": {
-      "command": "npx",
-      "args": [
-        "mcp-remote",
-        "https://easy-peasy.ai/mcp",
-        "--header",
-        "x-api-key: YOUR_API_KEY"
-      ]
+      "type": "http",
+      "url": "https://easy-peasy.ai/mcp",
+      "headers": { "x-api-key": "YOUR_API_KEY" },
+      "tools": ["*"]
     }
   }
 }
 ```
 
-## Verify the connection
+```json Windsurf: mcp_config.json
+{
+  "mcpServers": {
+    "easy-peasy": {
+      "url": "https://easy-peasy.ai/mcp",
+      "transport": "http",
+      "headers": { "x-api-key": "YOUR_API_KEY" }
+    }
+  }
+}
+```
 
-Ask your agent to call the `get_account` tool. It returns `{ "connected": true }` to confirm authentication without spending generation credits. It does not expose account details or check your remaining quota.
+```json Antigravity: ~/.gemini/config/mcp_config.json
+{
+  "mcpServers": {
+    "easy-peasy": {
+      "serverUrl": "https://easy-peasy.ai/mcp",
+      "headers": { "x-api-key": "YOUR_API_KEY" }
+    }
+  }
+}
+```
+
+```bash Gemini CLI
+gemini mcp add -t http -s user -H "x-api-key: YOUR_API_KEY" easy-peasy https://easy-peasy.ai/mcp
+```
+
+```json Another app
+{
+  "mcpServers": {
+    "easy-peasy": {
+      "type": "http",
+      "url": "https://easy-peasy.ai/mcp",
+      "headers": { "x-api-key": "YOUR_API_KEY" }
+    }
+  }
+}
+```
+</CodeGroup>
+
+## Ask for what you need
+
+You never call a tool by its name. Say what you want, and your assistant picks the tools:
+
+- "Put this mug on a marble counter in morning light, then make a five-second clip of it."
+- "Turn this article into a short podcast with two hosts."
+- "Transcribe this interview and list what was decided."
+- "How many credits would a 10-second video in 1080p use, and what do I have left?"
+
+Before a bigger job, your assistant can read one of nine guides on our server with [`get_guide`](/mcp/tools#your-files-and-your-plan): which model suits the job, what to ask you first, and how to check the result. It reads them by itself. If it doesn't, ask it to "read the guide first".
 
 <Card title="Browse the tools" icon="wrench" href="/mcp/tools">
-  See all 23 tools, their parameters, and the async polling pattern.
+  See all 41 tools with their parameters, and how longer jobs work.
 </Card>
+
+## Use your own files
+
+- **In ChatGPT**, attach the file to your message.
+- **From the web**, give your assistant a direct link to the file.
+- **From your phone or computer**, ask your assistant for an upload page. It gives you a private link where you can add up to 10 files. The link works for 30 minutes and can only add files: nobody can see your account with it. Then tell your assistant to go on.
+
+An image can be up to 30 MB, and a video or audio file up to 200 MB. Images and videos are saved to your **My uploads** folder.
+
+## See and disconnect your apps
+
+[**Settings** > **API/MCP**](https://easy-peasy.ai/settings/api) lists every app that signed in to your account, and when it was last used. Click **Disconnect** next to an app and it loses access right away. What it made stays in your account. An app that connected with an API key loses access when you revoke the key.
+
+A connection that isn't used for 30 days ends by itself. Connect the app again to go on.
+
+Apps can't delete or publish anything, change your account, or see your payment details.
+
+## Tell us what to improve
+
+When a tool keeps failing, or you need something it can't do, ask your assistant to tell us: "Tell Easy-Peasy.AI what went wrong here." Your assistant can also offer this, and should send nothing before you agree.
+
+The report reaches our team, but nobody answers it in the chat. If you need help, [contact support](https://easy-peasy.ai/support).
 
 ## Read your AI agents
 
 Ten of the tools read the [AI agents](/agents/overview) you built: how they're set up, what needs fixing, and their knowledge, analytics, conversations, and leads. They can't change anything. Conversations and leads hold your visitors' messages and contact details, so these tools need your permission first:
 
-- **Claude and ChatGPT** ask for it when they first need it. On the Easy-Peasy.AI page that opens, leave **Read your AI agents** ticked and click **Approve**.
+- **Apps you sign in to** ask for it when you connect them, or when they first need it. On the Easy-Peasy.AI page that opens, leave **Read your AI agents** ticked and click **Approve**.
 - **Apps that connect with an API key** need a key that can read agents. In [**Settings** > **API/MCP**](https://easy-peasy.ai/settings/api), create a key and tick **Can read your AI agents**. Keys you made before can't read agents.
 
 Then ask, for example:
@@ -110,37 +239,37 @@ Then ask, for example:
 - "What do visitors ask that my agent can't answer?"
 - "Read the conversations rated as not helpful and suggest better instructions."
 
-To take the permission back, remove the connector in the app, or revoke the key in **Settings** > **API/MCP**.
+To take the permission back, disconnect the app or revoke the key in **Settings** > **API/MCP**.
 
 <Tip>
   You can ask [Marky](/marky/overview) the same questions in the dashboard. Nothing to connect.
 </Tip>
 
-## Inline media previews
+## See results in the chat
 
-Ask your agent to show a saved image or video with `display_media`. Clients that support MCP Apps can show an image gallery or a playable video inside the conversation. Other clients receive the result links.
+Apps that support MCP Apps, such as ChatGPT and Claude, show your images in a gallery and play videos and audio inside the conversation. Ask your assistant to show a result if it only gives you a link. In other apps you get the links.
 
-Viewing an existing result does not consume generation credits. The video viewer can check a processing job without creating another video.
+Looking at a result uses no credits. The player checks a video or song that is still being made without starting another one.
 
 ## Troubleshooting
 
 <AccordionGroup>
-  <Accordion title="I see links but no image or video viewer">
-    Refresh the connector's tool list and ask your agent to use `display_media` with an existing image or video ID. In Claude, open **Customize → Connectors → Yours → Easy-Peasy.AI**, then choose **Refresh tools list** from the menu. Your client must support MCP Apps to render the viewer; links remain available otherwise.
+  <Accordion title="A tool from this page is missing">
+    Your app may still use an older list of tools. Refresh the connector's tool list, or remove the connector and add it again. In Claude, open **Customize** > **Connectors** > **Yours** > **Easy-Peasy.AI** and choose **Refresh tools list** from the menu. In ChatGPT, new tools can take a few days to appear.
   </Accordion>
   <Accordion title="401 Unauthorized">
-    The API key is missing or invalid, or the OAuth token expired. Check the header name (`x-api-key`), or reconnect the connector to refresh the OAuth token.
+    The API key is missing or invalid, or the app's sign-in has ended. Check the header name (`x-api-key`), or connect the app again.
   </Accordion>
   <Accordion title="My app says it can't read my agents">
-    It doesn't have your permission yet. If it signed in with OAuth, ask it about your agents again and approve **Read your AI agents** on the page that opens. If nothing opens, connect it with an API key that can read agents: see [Read your AI agents](#read-your-ai-agents).
+    It doesn't have your permission yet. If it signed in, ask it about your agents again and approve **Read your AI agents** on the page that opens. If nothing opens, connect it with an API key that can read agents: see [Read your AI agents](#read-your-ai-agents).
   </Accordion>
-  <Accordion title="The agent tools are missing">
-    Refresh the connector's tool list, or remove the connector and add it again. In ChatGPT, new tools can take a few days to appear.
+  <Accordion title="A tool answers that I need a paid plan">
+    Making and changing images, transcribing, and editing, extending, or enlarging videos through an app need a paid plan. Ask "What do I have left?" to see your plan and allowance.
   </Accordion>
-  <Accordion title="A tool returns a plan error">
-    `generate_image` and `transcribe_audio` require a paid plan for API access. Free accounts can still use `generate_text`, `generate_speech`, and the read-only tools.
+  <Accordion title="A video, song, or transcription never finishes">
+    These take a few minutes, and your assistant has to look again until the result is ready. Ask it to check, or open **History** in the dashboard. Don't ask for a new one before you've looked: the first may be ready. See [Longer jobs](/mcp/tools#longer-jobs).
   </Accordion>
-  <Accordion title="Video or transcription never finishes">
-    Both are asynchronous. The agent must poll `get_video` or `get_transcription` until the result is ready — see [Tools](/mcp/tools).
+  <Accordion title="I see links but no gallery or player">
+    Your app may not support MCP Apps, or it uses an older list of tools. Refresh the connector's tool list, then ask your assistant to show the result again.
   </Accordion>
 </AccordionGroup>

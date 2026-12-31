@@ -235,6 +235,13 @@
             ]
           },
           {
+            "group": "Models and Usage",
+            "pages": [
+              "api-reference/endpoint/get-models",
+              "api-reference/endpoint/get-usage"
+            ]
+          },
+          {
             "group": "Text Generation",
             "pages": [
               "api-reference/endpoint/list-presets",
@@ -246,6 +253,7 @@
             "group": "Image Generation",
             "pages": [
               "api-reference/endpoint/generate-image",
+              "api-reference/endpoint/upscale-image",
               "api-reference/endpoint/get-image"
             ]
           },
@@ -255,6 +263,9 @@
               "api-reference/video-models",
               "api-reference/endpoint/generate-video",
               "api-reference/endpoint/generate-talking-video",
+              "api-reference/endpoint/edit-video",
+              "api-reference/endpoint/extend-video",
+              "api-reference/endpoint/upscale-video",
               "api-reference/endpoint/get-video"
             ]
           },
@@ -282,9 +293,24 @@
             ]
           },
           {
+            "group": "Music",
+            "pages": [
+              "api-reference/endpoint/generate-song",
+              "api-reference/endpoint/get-audio"
+            ]
+          },
+          {
             "group": "Chat Completions",
             "pages": [
               "api-reference/endpoint/chat-completions"
+            ]
+          },
+          {
+            "group": "Files",
+            "pages": [
+              "api-reference/endpoint/create-upload",
+              "api-reference/endpoint/get-upload",
+              "api-reference/endpoint/list-media"
             ]
           },
           {
@@ -302,6 +328,12 @@
               "api-reference/endpoint/get-agent-knowledge",
               "api-reference/endpoint/list-agent-suggestions",
               "api-reference/endpoint/chat-with-bot"
+            ]
+          },
+          {
+            "group": "Feedback",
+            "pages": [
+              "api-reference/endpoint/send-feedback"
             ]
           }
         ]

@@ -9,20 +9,23 @@ The Easy-Peasy.AI API lets you programmatically access our AI-powered tools:
 
 - **Presets** — Discover available text generation templates and their input fields
 - **Text Generation** — Generate blog posts, social media captions, emails, marketing copy, and more using text templates
-- **Image Generation** — Generate and edit images with Nano Banana, GPT Image, FLUX, Seedream, and other models
-- **Video Generation** — Generate videos with MiniMax H3 Max, Seedance 2.5, Gemini Omni, Veo, Kling, and other [video models](/api-reference/video-models)
+- **Image Generation** — Generate, edit, and upscale images with Nano Banana, GPT Image, FLUX, Seedream, and other models
+- **Video Generation** — Generate, edit, extend, and upscale videos with MiniMax H3 Max, Seedance 2.5, Gemini Omni, Veo, Kling, and other [video models](/api-reference/video-models)
 - **Transcription** — Transcribe audio files with speaker detection and enhanced quality
-- **Text-to-Speech** — Convert text to natural-sounding speech with public and custom voices
+- **Text-to-Speech** — Convert text to natural-sounding speech with public and custom voices, one or several at a time
+- **Music and Sound Effects** — Make songs, instrumental music, sound effects, and ambience
 - **Chat Completions** — OpenAI-compatible chat completions endpoint (works with OpenAI SDK)
+- **Files** — Upload files, and find what your account has made
+- **Models and Usage** — Compare models, count the credits of a run, and see what's left on your plan
 - **Agents** — Read how the AI agents you built are set up and how they're doing, and send them messages
 
 <Card title="Using an AI agent?" icon="plug" href="/mcp/introduction">
-  Easy-Peasy.AI also runs an [MCP server](/mcp/introduction) at `https://easy-peasy.ai/mcp` — connect Claude, Cursor, Windsurf, or any MCP client without writing API code.
+  Easy-Peasy.AI also runs an [MCP server](/mcp/introduction) at `https://easy-peasy.ai/mcp`. Connect ChatGPT, Claude, Cursor, or any other MCP client without writing API code.
 </Card>
 
 ## Authentication
 
-Authenticated REST requests use your API key in the `x-api-key` header. [Chat Completions](/api-reference/endpoint/chat-completions) also accepts `Authorization: Bearer YOUR_API_KEY`. TTS Config and public TTS Voices work without a key; custom voices require authentication. The [Agents API](/api-reference/agents) needs a key that's allowed to read your agents.
+Authenticated REST requests use your API key in the `x-api-key` header. [Chat Completions](/api-reference/endpoint/chat-completions) also accepts `Authorization: Bearer YOUR_API_KEY`. TTS Config, public TTS Voices, and Get Models work without a key; custom voices require authentication. The [Agents API](/api-reference/agents) needs a key that's allowed to read your agents.
 
 Keep API keys on your server, outside browser bundles and public repositories.
 
@@ -63,9 +66,10 @@ https://bots.easy-peasy.ai
 
 ## Media generation workflow
 
-1. **Choose the exact model and inputs.** For video, consult the [model reference](/api-reference/video-models). Plan access and credit requirements depend on the model and settings.
-2. **Submit once and save the ID.** Videos and transcriptions run asynchronously, and so does a sound effect that takes longer than 90 seconds. Standard image integrations wait for results, while some legacy integrations return pending records.
-3. **Read or poll the result.** Follow each endpoint's response shape and polling example. Keep existing IDs when a local timeout occurs; submitting again can create another billable job.
+1. **Choose the exact model and inputs.** [Get Models](/api-reference/endpoint/get-models) lists the models with their limits, and counts the credits of a run. For video, there's also a [model reference](/api-reference/video-models). [Get Usage](/api-reference/endpoint/get-usage) says what's left on your plan.
+2. **Bring in your files.** Editing, extending, and upscaling take files that are in your account: [upload](/api-reference/endpoint/create-upload) them first.
+3. **Submit once and save the ID.** Videos, songs, and transcriptions run asynchronously, and so does a sound effect that takes longer than 90 seconds. Images and speech come back in the same request, unless you send `"async": true`.
+4. **Read or poll the result.** Follow each endpoint's response shape and polling example. Keep existing IDs when a local timeout occurs; submitting again can create another billable job. If you never got an ID, look in [List Media](/api-reference/endpoint/list-media) first.
 
 ## Endpoints
 
@@ -85,11 +89,23 @@ https://bots.easy-peasy.ai
   <Card title="Generate Video" icon="video" href="/api-reference/endpoint/generate-video">
     Generate videos from text, images, or reference media.
   </Card>
+  <Card title="Edit Video" icon="wand-magic-sparkles" href="/api-reference/endpoint/edit-video">
+    Change an object, clothes, the weather, or the background in a clip.
+  </Card>
   <Card title="Create Transcription" icon="microphone" href="/api-reference/endpoint/create-transcription">
     Transcribe audio files to text.
   </Card>
   <Card title="Text-to-Speech" icon="volume-high" href="/api-reference/endpoint/generate-tts">
     Convert text to natural speech.
+  </Card>
+  <Card title="Generate Song" icon="music" href="/api-reference/endpoint/generate-song">
+    Make a song with vocals, or music without a voice.
+  </Card>
+  <Card title="Get Models" icon="layer-group" href="/api-reference/endpoint/get-models">
+    Compare models and count the credits of a run.
+  </Card>
+  <Card title="Create Upload" icon="file-arrow-up" href="/api-reference/endpoint/create-upload">
+    Bring files into your account to edit, extend, or upscale them.
   </Card>
   <Card title="Chat Completions" icon="comments" href="/api-reference/endpoint/chat-completions">
     OpenAI-compatible chat completions endpoint.
@@ -101,6 +117,6 @@ https://bots.easy-peasy.ai
     Send messages to an AI agent you built and get its answers.
   </Card>
   <Card title="MCP Server" icon="plug" href="/mcp/introduction">
-    Connect AI agents with the Model Context Protocol.
+    Let ChatGPT, Claude, Cursor, and other AI apps work in your account.
   </Card>
 </Columns>

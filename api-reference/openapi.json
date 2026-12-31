@@ -2496,6 +2496,29 @@
                     "voiceID": "21m00Tcm4TlvDq8ikWAM",
                     "text": "Hello! This is a test of the text-to-speech API. It supports multiple languages and custom voice settings."
                   }
+                },
+                "dialogue": {
+                  "summary": "Two voices",
+                  "value": {
+                    "dialogue": [
+                      {
+                        "voiceID": "21m00Tcm4TlvDq8ikWAM",
+                        "text": "Welcome back to the show."
+                      },
+                      {
+                        "voiceID": "pNInz6obpgDQGcFmaJgB",
+                        "text": "Good to be here."
+                      }
+                    ]
+                  }
+                },
+                "long-text": {
+                  "summary": "Long text, answered right away",
+                  "value": {
+                    "voiceID": "21m00Tcm4TlvDq8ikWAM",
+                    "text": "Chapter one. It was still dark when the first train left the station.",
+                    "async": true
+                  }
                 }
               }
             }
@@ -2507,13 +2530,38 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TextToSpeechResponse"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/TextToSpeechResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/StartedAudioResponse"
+                    }
+                  ]
                 },
-                "example": {
-                  "uuid": "550e8400-e29b-41d4-a716-446655440000",
-                  "url": "https://media.easy-peasy.ai/tts/27feb2bb-aeb4-4a83-9fb6-8f3f2a15885e/6848fb55-48e7-455d-bd56-3cb5ce2cd81e.mp3",
-                  "used_characters": 10,
-                  "status": "completed"
+                "examples": {
+                  "finished": {
+                    "summary": "Finished audio",
+                    "value": {
+                      "uuid": "550e8400-e29b-41d4-a716-446655440000",
+                      "url": "https://media.easy-peasy.ai/tts/27feb2bb-aeb4-4a83-9fb6-8f3f2a15885e/6848fb55-48e7-455d-bd56-3cb5ce2cd81e.mp3",
+                      "used_characters": 10,
+                      "status": "completed"
+                    }
+                  },
+                  "async": {
+                    "summary": "With async: true",
+                    "value": {
+                      "audio": {
+                        "id": 5530,
+                        "kind": "speech",
+                        "status": "processing",
+                        "text": "Chapter one. It was still dark when the first train left the station.",
+                        "used_characters": 68,
+                        "created_at": "2026-12-31T08:30:00.000Z"
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -2719,7 +2767,7 @@
       "get": {
         "summary": "Get Image",
         "operationId": "getImage",
-        "description": "Retrieve an existing image by id using the same account’s API key. Useful for legacy image integrations that return a pending record. The query parameter is imageId (camelCase). The response is a single object; read image_url at the top level.",
+        "description": "Gets an image by its ID. The query parameter is `imageId` (camelCase). The response is a single object: read `status`, and `image_url` once it is `completed`.",
         "parameters": [
           {
             "name": "imageId",
@@ -2742,10 +2790,10 @@
                 },
                 "example": {
                   "id": 12345,
-                  "image_url": "https://yourcdn.com/generated-image.png",
-                  "model": "Midjourney V7",
-                  "prompt": "A cat in a garden",
-                  "used_credits": 2
+                  "image_url": "https://media.easy-peasy.ai/generated-image.png",
+                  "created_at": "2026-12-31T08:30:00.000Z",
+                  "used_credits": 2,
+                  "status": "completed"
                 }
               }
             }
@@ -2771,7 +2819,7 @@
             }
           },
           "404": {
-            "description": "Image missing or not accessible to this account.",
+            "description": "The image doesn’t exist or isn’t yours. An image that failed can also be deleted, which gives its credits back.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4824,6 +4872,1845 @@
           }
         }
       }
+    },
+    "/api/edit-video": {
+      "post": {
+        "summary": "Edit Video",
+        "operationId": "editVideo",
+        "description": "Change what is in a clip: an object, clothes, the weather, the background, or the style. The rest stays as it is. The result is a new video; the original isn’t changed.\n\nEditing is asynchronous: poll [Get Video](/api-reference/endpoint/get-video) with the returned `id`. It needs a paid plan and uses credits for each second of the clip you send, rounded up. [Get Models](/api-reference/endpoint/get-models) counts them before you start.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditVideoRequest"
+              },
+              "examples": {
+                "whole_clip": {
+                  "summary": "Change the whole clip",
+                  "value": {
+                    "videoId": 12345,
+                    "instructions": [
+                      {
+                        "text": "Make it snow outside the window. Keep the people and the room as they are."
+                      }
+                    ],
+                    "resolution": "720p"
+                  }
+                },
+                "with_picture": {
+                  "summary": "Put in something from a picture",
+                  "value": {
+                    "videoUrl": "https://media.easy-peasy.ai/user-uploads/clip.mp4",
+                    "instructions": [
+                      {
+                        "text": "Replace the mug in her hand with @Image1",
+                        "startSeconds": 2,
+                        "endSeconds": 6
+                      }
+                    ],
+                    "referenceImages": [
+                      "https://media.easy-peasy.ai/user-uploads/mug.png"
+                    ],
+                    "tier": "standard"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The job has started. Poll Get Video with `id`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenerateVideoResponse"
+                },
+                "example": {
+                  "id": 12346,
+                  "prompt": "Make it snow outside the window. Keep the people and the room as they are.",
+                  "image_url": "",
+                  "model": "Seedance 2.5 Edit",
+                  "used_credits": 120,
+                  "is_video": true,
+                  "created_at": "2026-12-31T08:30:00.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A field is missing or can’t be used, or a content check refused the clip. The error says which.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Videos must be at least 4 seconds long to edit (this one is 2.4s)."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing or wrong, or the account is blocked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Invalid API key"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Needs a paid plan, or there aren’t enough credits left.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "You have reached your limit of 200 credits for your Starter plan."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The video doesn’t exist or isn’t yours.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Video not found"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The job couldn’t be started. You weren’t charged.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Error editing the video"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/extend-video": {
+      "post": {
+        "summary": "Extend Video",
+        "operationId": "extendVideo",
+        "description": "Continue a clip from its last moment. The new part comes back joined to the clip, as a new video.\n\nExtending is asynchronous: poll [Get Video](/api-reference/endpoint/get-video) with the returned `id`. It needs a paid plan and uses credits for each second that is added. Some models also count the seconds of your clip. [Get Models](/api-reference/endpoint/get-models) counts them before you start.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExtendVideoRequest"
+              },
+              "examples": {
+                "continue": {
+                  "summary": "Continue a clip",
+                  "value": {
+                    "videoId": 12345,
+                    "prompt": "She puts the cup down, looks out of the window, and smiles",
+                    "duration": 5,
+                    "resolution": "720p"
+                  }
+                },
+                "last_picture": {
+                  "summary": "End on a picture",
+                  "value": {
+                    "videoUrl": "https://media.easy-peasy.ai/user-uploads/clip.mp4",
+                    "prompt": "The camera moves closer until the product fills the frame",
+                    "duration": 6,
+                    "lastImage": "https://media.easy-peasy.ai/user-uploads/product.png"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The job has started. Poll Get Video with `id`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenerateVideoResponse"
+                },
+                "example": {
+                  "id": 12346,
+                  "prompt": "She puts the cup down, looks out of the window, and smiles",
+                  "image_url": "",
+                  "model": "Seedance 2.0 Fast Extend",
+                  "used_credits": 30,
+                  "is_video": true,
+                  "created_at": "2026-12-31T08:30:00.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A field is missing or can’t be used, or a content check refused the clip. The error says which.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Seedance 2.0 Fast can extend videos up to 15 seconds (this one is 21s). Trim it first, or pick a model that takes a longer source."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing or wrong, or the account is blocked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Invalid API key"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Needs a paid plan, or there aren’t enough credits left.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Extending a video is available on paid plans. Upgrade to continue your clips."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The video doesn’t exist or isn’t yours.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Video not found"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The job couldn’t be started. You weren’t charged.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Error extending the video"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/upscale-video": {
+      "post": {
+        "summary": "Upscale Video",
+        "operationId": "upscaleVideo",
+        "description": "Make a clip of up to 10 minutes larger and sharper. The result is a new video.\n\nUpscaling is asynchronous: poll [Get Video](/api-reference/endpoint/get-video) with the returned `id`. It needs a paid plan and uses credits for each second of the clip, and at least for three. [Get Models](/api-reference/endpoint/get-models) counts them before you start.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpscaleVideoRequest"
+              },
+              "examples": {
+                "four_k": {
+                  "summary": "Make a clip 4K",
+                  "value": {
+                    "videoId": 12345,
+                    "resolution": "4k",
+                    "upscaleModel": "standard"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The job has started. Poll Get Video with `id`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenerateVideoResponse"
+                },
+                "example": {
+                  "id": 12346,
+                  "prompt": "Upscale video to 4K (Standard)",
+                  "image_url": "",
+                  "model": "Video Upscaler Standard",
+                  "used_credits": 8,
+                  "is_video": true,
+                  "created_at": "2026-12-31T08:30:00.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A field is missing or can’t be used, or the file can’t be read.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Upload a readable MP4 or MOV video no longer than 10 minutes."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing or wrong.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Invalid API key"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Needs a paid plan, there aren’t enough credits left, or the account is blocked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Not enough credits. This upscale requires 40 credits."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The video doesn’t exist or isn’t yours.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Video not found"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The job couldn’t be started. You weren’t charged.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Could not start video upscaling. Please try again."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/magic-upscaler": {
+      "post": {
+        "summary": "Upscale Image",
+        "operationId": "upscaleImage",
+        "description": "Make an image larger and sharper, or repair an old photo. A transparent background stays transparent. It needs a paid plan, and [Get Models](/api-reference/endpoint/get-models) with `type=image_upscale` says how many credits each size uses.\n\nMost images come back in the same request, with status `200`. With `Nano Banana 3`, the answer has status `202`: poll [Get Image](/api-reference/endpoint/get-image) with the returned `id`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpscaleImageRequest"
+              },
+              "examples": {
+                "twice": {
+                  "summary": "Twice as large",
+                  "value": {
+                    "image": "https://media.easy-peasy.ai/user-uploads/photo.jpg",
+                    "mode": "Crisp",
+                    "scaleFactor": 2
+                  }
+                },
+                "eight_k": {
+                  "summary": "Redraw in 8K",
+                  "value": {
+                    "image": "https://media.easy-peasy.ai/user-uploads/photo.jpg",
+                    "mode": "Nano Banana 3",
+                    "resolution": "8K"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The finished image",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpscaleImageResponse"
+                },
+                "example": {
+                  "image": {
+                    "id": 12347,
+                    "status": "completed",
+                    "image_url": "https://media.easy-peasy.ai/upscaled-photo.png",
+                    "used_credits": 2,
+                    "created_at": "2026-12-31T08:30:00.000Z"
+                  }
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Still being made. Poll Get Image with `image.id`, and don’t send the request again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpscaleImageResponse"
+                },
+                "example": {
+                  "image": {
+                    "id": 12348,
+                    "status": "processing",
+                    "image_url": "",
+                    "used_credits": 20,
+                    "created_at": "2026-12-31T08:30:00.000Z"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A field can’t be used, or the image can’t be read or is too large.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Choose a 2x or 4x upscale."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing or wrong, or there aren’t enough credits left.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Invalid API key"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Needs a paid plan, or the account is blocked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Your account is blocked. Please contact support."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The job couldn’t be started. You weren’t charged.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Upscaling failed. Please try again."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/generate-song": {
+      "post": {
+        "summary": "Generate Song",
+        "operationId": "generateSong",
+        "description": "Make a song with vocals, or music without a voice. Describe it in `prompt`, or set `customMode` and send the style and the words yourself.\n\nEach song comes in two versions and uses 600 text-to-speech characters. Making one takes a few minutes: poll [Get Audio](/api-reference/endpoint/get-audio) with the returned `id`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateSongRequest"
+              },
+              "examples": {
+                "described": {
+                  "summary": "From a description",
+                  "value": {
+                    "prompt": "A warm acoustic folk song about the first morning of a holiday by the lake"
+                  }
+                },
+                "own_words": {
+                  "summary": "With your own words",
+                  "value": {
+                    "customMode": true,
+                    "title": "Summer at the Lake",
+                    "style": "warm acoustic folk, fingerpicked guitar, soft female voice, 92 bpm",
+                    "lyrics": "[Verse]\nMorning on the water, silver and slow\n\n[Chorus]\nSummer at the lake",
+                    "vocalGender": "f"
+                  }
+                },
+                "instrumental": {
+                  "summary": "Music without a voice",
+                  "value": {
+                    "customMode": true,
+                    "instrumental": true,
+                    "title": "Opening theme",
+                    "style": "calm lo-fi, soft piano, light drums, 80 bpm"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The song is being made. Poll Get Audio with `audio.id`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StartedAudioResponse"
+                },
+                "example": {
+                  "audio": {
+                    "id": 5519,
+                    "kind": "song",
+                    "status": "processing",
+                    "title": "Summer at the Lake",
+                    "text": "warm acoustic folk, fingerpicked guitar, soft female voice, 92 bpm",
+                    "used_characters": 300,
+                    "created_at": "2026-12-31T08:30:00.000Z"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A field is missing or can’t be used, or there aren’t enough characters left.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Please fill in the Lyrics field, or turn on Instrumental Only"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing or wrong.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Invalid API key"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The plan doesn’t include music, or the account is blocked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Your account is blocked. Please contact support."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The job couldn’t be started. You weren’t charged.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Something went wrong"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/get-audio": {
+      "get": {
+        "summary": "Get Audio",
+        "operationId": "getAudio",
+        "description": "Gets a song, a voiceover, or a sound effect by its ID, finished or not. For a song, either version’s ID gives both. Up to 120 requests a minute.",
+        "parameters": [
+          {
+            "name": "audio_id",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The `id` from Generate Song, from Generate Text-to-Speech with `async`, or from List Media.",
+            "required": true,
+            "example": 5519
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The audio record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AudioItemResponse"
+                },
+                "examples": {
+                  "song": {
+                    "summary": "Finished song",
+                    "value": {
+                      "audio": {
+                        "id": 5519,
+                        "kind": "song",
+                        "status": "completed",
+                        "url": "https://media.easy-peasy.ai/songs/lake-1.mp3",
+                        "title": "Summer at the Lake",
+                        "cover_url": "https://media.easy-peasy.ai/songs/lake.jpg",
+                        "seconds": 164,
+                        "used_characters": 300,
+                        "created_at": "2026-12-31T08:30:00.000Z",
+                        "lyrics": "[Verse]\nMorning on the water, silver and slow\n\n[Chorus]\nSummer at the lake"
+                      },
+                      "versions": [
+                        {
+                          "id": 5519,
+                          "kind": "song",
+                          "status": "completed",
+                          "url": "https://media.easy-peasy.ai/songs/lake-1.mp3",
+                          "title": "Summer at the Lake",
+                          "cover_url": "https://media.easy-peasy.ai/songs/lake.jpg",
+                          "seconds": 164,
+                          "used_characters": 300,
+                          "created_at": "2026-12-31T08:30:00.000Z"
+                        },
+                        {
+                          "id": 5520,
+                          "kind": "song",
+                          "status": "completed",
+                          "url": "https://media.easy-peasy.ai/songs/lake-2.mp3",
+                          "title": "Summer at the Lake",
+                          "cover_url": "https://media.easy-peasy.ai/songs/lake.jpg",
+                          "seconds": 171,
+                          "used_characters": 300,
+                          "created_at": "2026-12-31T08:30:00.000Z"
+                        }
+                      ]
+                    }
+                  },
+                  "processing": {
+                    "summary": "Still being made",
+                    "value": {
+                      "audio": {
+                        "id": 5530,
+                        "kind": "speech",
+                        "status": "processing",
+                        "text": "Chapter one. It was still dark when the first train left the station.",
+                        "used_characters": 68,
+                        "created_at": "2026-12-31T08:30:00.000Z"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`audio_id` is missing or isn’t a number.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "Send audio_id: the number a tool answered with."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing or wrong.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "Invalid API key"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account is blocked, or the key can’t read this.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "Your account is blocked. Please contact support."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The audio doesn’t exist or isn’t yours.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "No audio with this id."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. `Retry-After` says how many seconds to wait.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "Too many requests. Please wait a minute and try again."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Something went wrong on our side. Try again in a moment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "Something went wrong. Please try again."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/get-models": {
+      "get": {
+        "summary": "Get Models",
+        "operationId": "getModels",
+        "security": [],
+        "description": "Lists the image, video, and music models with their limits and credits, and counts the credits of one run before you start it. It needs no API key and uses no credits. Up to 60 requests a minute.",
+        "parameters": [
+          {
+            "name": "type",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "image",
+                "image_edit",
+                "image_upscale",
+                "video",
+                "video_edit",
+                "video_extend",
+                "video_upscale",
+                "talking_video",
+                "music"
+              ]
+            },
+            "description": "Kind of model.",
+            "example": "video"
+          },
+          {
+            "name": "model",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "A model’s `name`. Needs `type`.",
+            "example": "Seedance 2.6"
+          },
+          {
+            "name": "resolution",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Size of the result, such as `2K` or `1080p`.",
+            "example": "1080p"
+          },
+          {
+            "name": "seconds",
+            "in": "query",
+            "schema": {
+              "type": "number"
+            },
+            "description": "Length to make: the video, the new part when you extend, or the speech in a talking video.",
+            "example": 10
+          },
+          {
+            "name": "source_seconds",
+            "in": "query",
+            "schema": {
+              "type": "number"
+            },
+            "description": "Length of the clip you edit, extend, or upscale."
+          },
+          {
+            "name": "sound",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Whether the video has sound."
+          },
+          {
+            "name": "outputs",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            },
+            "description": "How many images."
+          },
+          {
+            "name": "source_images",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            },
+            "description": "How many images you send for an edit."
+          },
+          {
+            "name": "with",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "first_frame",
+                "last_frame",
+                "reference_images"
+              ]
+            },
+            "description": "What you send for a video besides the prompt."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The kinds of models, the models of one kind, or one model",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelsResponse"
+                },
+                "examples": {
+                  "kinds": {
+                    "summary": "Without parameters (shortened)",
+                    "value": {
+                      "types": [
+                        {
+                          "type": "image",
+                          "endpoint": "/api/generate-image",
+                          "field": "model",
+                          "suggested_model": "Nano Banana 3",
+                          "note": "Making images through the API needs a paid plan.",
+                          "models": 83
+                        },
+                        {
+                          "type": "video",
+                          "endpoint": "/api/generate-video",
+                          "field": "model",
+                          "suggested_model": "MiniMax H3 Max",
+                          "models": 55
+                        },
+                        {
+                          "type": "music",
+                          "endpoint": "/api/generate-song",
+                          "field": "model",
+                          "suggested_model": "V6.1",
+                          "note": "A song costs 600 text-to-speech characters and comes in two versions.",
+                          "models": 5
+                        }
+                      ]
+                    }
+                  },
+                  "list": {
+                    "summary": "type=video_upscale",
+                    "value": {
+                      "type": "video_upscale",
+                      "endpoint": "/api/upscale-video",
+                      "field": "upscaleModel",
+                      "suggested_model": "standard",
+                      "note": "Needs a paid plan. The price is for each second of the clip, at least three.",
+                      "models": [
+                        {
+                          "name": "standard",
+                          "title": "Standard",
+                          "description": "Enhance clarity and resolution at a lower cost.",
+                          "source_seconds": {
+                            "min": 1,
+                            "max": 600
+                          },
+                          "credits_per_second": {
+                            "720p": 0.25,
+                            "1080p": 0.25,
+                            "2k": 0.5,
+                            "4k": 1
+                          }
+                        },
+                        {
+                          "name": "pro",
+                          "title": "Pro",
+                          "description": "Restore finer detail with higher-quality upscaling.",
+                          "source_seconds": {
+                            "min": 1,
+                            "max": 600
+                          },
+                          "credits_per_second": {
+                            "720p": 2,
+                            "1080p": 2,
+                            "2k": 2.5,
+                            "4k": 3.5
+                          }
+                        },
+                        {
+                          "name": "ultimate",
+                          "title": "Ultimate",
+                          "description": "Recover fine textures and reduce flicker with advanced upscaling.",
+                          "source_seconds": {
+                            "min": 1,
+                            "max": 600
+                          },
+                          "credits_per_second": {
+                            "720p": 1,
+                            "1080p": 1.5,
+                            "2k": 2.5,
+                            "4k": 4
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "one": {
+                    "summary": "type=video, model=Seedance 2.6, resolution=1080p, seconds=10",
+                    "value": {
+                      "type": "video",
+                      "endpoint": "/api/generate-video",
+                      "field": "model",
+                      "suggested_model": "MiniMax H3 Max",
+                      "model": {
+                        "name": "Seedance 2.6",
+                        "description": "ByteDance's newest video model: fast action that stays clear, richer light and depth, and prompts followed down to the second, in takes of up to 30 seconds at up to 4K with native sound.",
+                        "paid_plan_only": true,
+                        "takes": [
+                          "first_frame",
+                          "last_frame",
+                          "reference_images"
+                        ],
+                        "seconds": {
+                          "min": 4,
+                          "max": 30
+                        },
+                        "sound": "optional",
+                        "credits_per_second": {
+                          "720p": 13,
+                          "1080p": 31.2,
+                          "4k": 52
+                        },
+                        "allowed_seconds": [
+                          4,
+                          5,
+                          6,
+                          8,
+                          10,
+                          12,
+                          15,
+                          20,
+                          25,
+                          30
+                        ],
+                        "default_seconds": 5,
+                        "default_resolution": "720p",
+                        "aspect_ratios": [
+                          "16:9",
+                          "9:16",
+                          "1:1",
+                          "4:3",
+                          "3:4",
+                          "21:9"
+                        ],
+                        "max_reference_images": 30,
+                        "max_prompt_characters": 20000,
+                        "name_with": {
+                          "first_frame": "Seedance 2.6 Image",
+                          "last_frame": "Seedance 2.6 Image",
+                          "reference_images": "Seedance 2.6 Reference"
+                        }
+                      },
+                      "price": {
+                        "credits": 312,
+                        "seconds": 10,
+                        "resolution": "1080p"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter can’t be used.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "type must be one of: image, image_edit, image_upscale, video, video_edit, video_extend, video_upscale, talking_video, music."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no such model.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "There is no video model called \"Nope\". Some that exist: Veo 3.1 Fast, MiniMax H3 Max."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. `Retry-After` says how many seconds to wait.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "Too many requests. Please wait a minute and try again."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Something went wrong on our side. Try again in a moment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "Something went wrong. Please try again."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/get-usage": {
+      "get": {
+        "summary": "Get Usage",
+        "operationId": "getUsage",
+        "description": "Gets your plan, what you have used, and what is left. It uses no credits. Up to 60 requests a minute.",
+        "responses": {
+          "200": {
+            "description": "Your plan and its allowances",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageResponse"
+                },
+                "example": {
+                  "plan": "Unlimited 50",
+                  "resets_at": "2027-01-14T09:20:00.000Z",
+                  "image_credits": {
+                    "used": 412.5,
+                    "included": 1000,
+                    "extra": 200,
+                    "left": 787.5
+                  },
+                  "words": {
+                    "used": 18240,
+                    "unlimited": true
+                  },
+                  "speech_characters": {
+                    "used": 36000,
+                    "included": 200000,
+                    "left": 164000
+                  },
+                  "transcriptions": {
+                    "used": 3,
+                    "included": 50,
+                    "left": 47
+                  },
+                  "agents": {
+                    "used": 2,
+                    "included": 10,
+                    "left": 8
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing or wrong.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "Invalid API key"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account is blocked, or the key can’t read this.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "Your account is blocked. Please contact support."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. `Retry-After` says how many seconds to wait.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "Too many requests. Please wait a minute and try again."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Something went wrong on our side. Try again in a moment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "Something went wrong. Please try again."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/list-media": {
+      "get": {
+        "summary": "List Media",
+        "operationId": "listMedia",
+        "description": "Lists what your account has made or uploaded, newest first, one kind at a time. Files in the Trash are left out. It uses no credits. Up to 60 requests a minute.",
+        "parameters": [
+          {
+            "name": "type",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "image",
+                "video",
+                "audio",
+                "upload",
+                "transcription"
+              ]
+            },
+            "description": "What to list. `audio` is voiceovers, songs, and sound effects, and `upload` is the files in **My uploads**.",
+            "required": true,
+            "example": "image"
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Words from the prompt, title, text, or file name. All of them have to be there."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            },
+            "description": "How many to return."
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            },
+            "description": "Where to start: the last page’s `next_offset`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of files",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaListResponse"
+                },
+                "examples": {
+                  "image": {
+                    "summary": "Images",
+                    "value": {
+                      "type": "image",
+                      "items": [
+                        {
+                          "id": 1204,
+                          "status": "completed",
+                          "url": "https://media.easy-peasy.ai/mug.png",
+                          "prompt": "A blue mug on a marble counter in morning light",
+                          "model": "Nano Banana 3",
+                          "credits": 2,
+                          "created_at": "2026-12-31T08:30:00.000Z"
+                        }
+                      ],
+                      "next_offset": 20
+                    }
+                  },
+                  "video": {
+                    "summary": "Videos",
+                    "value": {
+                      "type": "video",
+                      "items": [
+                        {
+                          "id": 1310,
+                          "status": "completed",
+                          "url": "https://videos.easy-peasy.ai/mug.mp4",
+                          "prompt": "Steam rises from the mug, the camera moves closer",
+                          "model": "MiniMax H3 Max",
+                          "credits": 20,
+                          "created_at": "2026-12-31T08:30:00.000Z"
+                        }
+                      ],
+                      "next_offset": null
+                    }
+                  },
+                  "audio": {
+                    "summary": "Voiceovers, songs, and sounds",
+                    "value": {
+                      "type": "audio",
+                      "items": [
+                        {
+                          "id": 5521,
+                          "kind": "speech",
+                          "status": "completed",
+                          "url": "https://media.easy-peasy.ai/tts/welcome.mp3",
+                          "title": "Welcome message",
+                          "text": "Welcome to our studio. Your class starts at six.",
+                          "used_characters": 48,
+                          "created_at": "2026-12-31T08:30:00.000Z"
+                        },
+                        {
+                          "id": 5519,
+                          "kind": "song",
+                          "status": "completed",
+                          "url": "https://media.easy-peasy.ai/songs/lake-1.mp3",
+                          "title": "Summer at the Lake",
+                          "cover_url": "https://media.easy-peasy.ai/songs/lake.jpg",
+                          "seconds": 164,
+                          "used_characters": 300,
+                          "created_at": "2026-12-30T16:05:00.000Z"
+                        }
+                      ],
+                      "next_offset": null
+                    }
+                  },
+                  "upload": {
+                    "summary": "Uploads",
+                    "value": {
+                      "type": "upload",
+                      "items": [
+                        {
+                          "id": 88,
+                          "kind": "image",
+                          "url": "https://media.easy-peasy.ai/user-uploads/logo.png",
+                          "name": "logo.png",
+                          "width": 800,
+                          "height": 800,
+                          "created_at": "2026-12-31T08:30:00.000Z"
+                        }
+                      ],
+                      "next_offset": null
+                    }
+                  },
+                  "transcription": {
+                    "summary": "Transcriptions",
+                    "value": {
+                      "type": "transcription",
+                      "items": [
+                        {
+                          "uuid": "7c0f3a1e-6f0b-4a9e-9f57-3b2f4a6d8e10",
+                          "name": "Interview with Ana",
+                          "status": "completed",
+                          "created_at": "2026-12-31T08:30:00.000Z"
+                        }
+                      ],
+                      "next_offset": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter is missing or can’t be used.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "limit must be a whole number from 1 to 50."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing or wrong.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "Invalid API key"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account is blocked, or the key can’t read this.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "Your account is blocked. Please contact support."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. `Retry-After` says how many seconds to wait.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "Too many requests. Please wait a minute and try again."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Something went wrong on our side. Try again in a moment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "Something went wrong. Please try again."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/uploads": {
+      "post": {
+        "summary": "Create Upload",
+        "operationId": "createUpload",
+        "description": "Bring a file into your account, so that you can use its address in other requests. Copy one from a public link with `url`, or open an upload for a file on a device.\n\nAn image can be up to 30 MB, and a video or audio file up to 200 MB. Images and videos are saved to **My uploads**. It uses no credits. Up to 20 uploads a minute and 300 a day.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateUploadRequest"
+              },
+              "examples": {
+                "link": {
+                  "summary": "Copy a file from a link",
+                  "value": {
+                    "url": "https://example.com/product.png",
+                    "file_name": "product.png"
+                  }
+                },
+                "device": {
+                  "summary": "Send a file yourself",
+                  "value": {
+                    "content_type": "video/mp4",
+                    "size_bytes": 8412093
+                  }
+                },
+                "person": {
+                  "summary": "Ask a person for files",
+                  "value": {}
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The copied file, or an open upload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateUploadResponse"
+                },
+                "examples": {
+                  "link": {
+                    "summary": "Copied from a link",
+                    "value": {
+                      "id": "3d0a7c52-9a3e-4f0c-8a0e-5a1a6a0f2b41",
+                      "status": "ready",
+                      "files": [
+                        {
+                          "url": "https://media.easy-peasy.ai/user-uploads/product.png",
+                          "type": "image",
+                          "name": "product.png"
+                        }
+                      ]
+                    }
+                  },
+                  "device": {
+                    "summary": "An address to send a file to",
+                    "value": {
+                      "id": "9b1f2a60-2d7b-4c56-9f0a-0c6d1e7f3a95",
+                      "status": "waiting",
+                      "upload_page": "https://easy-peasy.ai/mcp/upload#eyJ1Ijoi…",
+                      "upload_url": "https://example-storage.com/user-uploads/clip.mp4?signature=…",
+                      "method": "PUT",
+                      "headers": {
+                        "Content-Type": "video/mp4"
+                      },
+                      "expires_at": "2026-12-31T09:00:00.000Z"
+                    }
+                  },
+                  "person": {
+                    "summary": "A page for a person",
+                    "value": {
+                      "id": "51c7d9e3-7c1a-4b1e-9d2b-6f8a3b0c4d12",
+                      "status": "waiting",
+                      "upload_page": "https://easy-peasy.ai/mcp/upload#eyJ1Ijoi…",
+                      "expires_at": "2026-12-31T09:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A field can’t be used, or the link doesn’t lead to an image, a video, or audio. The error says which.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "The link opens a web page, not a file."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing or wrong.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "Invalid API key"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account is blocked, or the key can’t read this.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "Your account is blocked. Please contact support."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. `Retry-After` says how many seconds to wait.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "Too many requests. Please wait a minute and try again."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Something went wrong on our side. Try again in a moment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "Something went wrong. Please try again."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/uploads/{upload_id}": {
+      "get": {
+        "summary": "Get Upload",
+        "operationId": "getUpload",
+        "description": "Gets the files that have arrived for an upload. Up to 60 requests a minute.",
+        "parameters": [
+          {
+            "name": "upload_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The `id` from Create Upload.",
+            "example": "51c7d9e3-7c1a-4b1e-9d2b-6f8a3b0c4d12"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The upload and its files",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadResponse"
+                },
+                "examples": {
+                  "ready": {
+                    "summary": "Files have arrived",
+                    "value": {
+                      "id": "51c7d9e3-7c1a-4b1e-9d2b-6f8a3b0c4d12",
+                      "status": "ready",
+                      "files": [
+                        {
+                          "url": "https://media.easy-peasy.ai/user-uploads/portrait.jpg",
+                          "type": "image",
+                          "name": "portrait.jpg"
+                        }
+                      ]
+                    }
+                  },
+                  "waiting": {
+                    "summary": "Nothing yet",
+                    "value": {
+                      "id": "51c7d9e3-7c1a-4b1e-9d2b-6f8a3b0c4d12",
+                      "status": "waiting",
+                      "files": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing or wrong.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "Invalid API key"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account is blocked, or the key can’t read this.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "Your account is blocked. Please contact support."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no upload with this ID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "No upload with this id."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. `Retry-After` says how many seconds to wait.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "Too many requests. Please wait a minute and try again."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Something went wrong on our side. Try again in a moment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "Something went wrong. Please try again."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/send-feedback": {
+      "post": {
+        "summary": "Send Feedback",
+        "operationId": "sendFeedback",
+        "description": "Tells our team about a problem, something you miss, an idea, or what you think. It uses no credits. Up to 10 requests a minute and 10 reports in 24 hours.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendFeedbackRequest"
+              },
+              "examples": {
+                "missing": {
+                  "summary": "Ask for something new",
+                  "value": {
+                    "kind": "missing",
+                    "title": "A webhook when a video is ready",
+                    "details": "We poll every few seconds now. A call to our server would be simpler.",
+                    "tool": "generate-video",
+                    "app": "Example Studio"
+                  }
+                },
+                "idea": {
+                  "summary": "Share an idea",
+                  "value": {
+                    "kind": "idea",
+                    "title": "Say in Get Usage how many videos the credits are enough for"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Our team has the report",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SendFeedbackResponse"
+                },
+                "example": {
+                  "status": "received"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A field is missing or can’t be used. The error says which.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "Send title: what it is about, in one line."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing or wrong.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "Invalid API key"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account is blocked, or the key can’t read this.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "Your account is blocked. Please contact support."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests, or this account has sent 10 reports in the last 24 hours.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "Too many requests. Please wait a minute and try again."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Something went wrong on our side. Try again in a moment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "Something went wrong. Please try again."
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The report wasn’t saved, so nobody has it. Try again later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "error": "The report could not be kept, so nobody has it. Please try again later. To reach a person, write to https://easy-peasy.ai/support."
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -5357,6 +7244,11 @@
             "description": "Style preset for Recraft v3 model.",
             "default": "any",
             "example": "any"
+          },
+          "async": {
+            "type": "boolean",
+            "description": "`true` answers right away with the IDs of the images, and `image_url` stays empty until they are ready. Poll [Get Image](/api-reference/endpoint/get-image) with each ID. A few fast models still answer with finished images.",
+            "default": false
           }
         }
       },
@@ -5603,7 +7495,8 @@
             "enum": [
               "female",
               "male",
-              "neutral"
+              "neutral",
+              null
             ],
             "description": "Voice gender (ready-made voices; null for your own voices)",
             "example": "female"
@@ -5614,7 +7507,8 @@
             "enum": [
               "young",
               "middle_aged",
-              "old"
+              "old",
+              null
             ],
             "description": "Voice age (ready-made voices; null for your own voices)",
             "example": "young"
@@ -5629,7 +7523,8 @@
               "social_media",
               "characters_animation",
               "entertainment_tv",
-              "advertisement"
+              "advertisement",
+              null
             ],
             "description": "What the voice is made for (ready-made voices; null for your own voices)",
             "example": "narrative_story"
@@ -5733,20 +7628,55 @@
       },
       "TextToSpeechRequest": {
         "type": "object",
-        "required": [
-          "voiceID",
-          "text"
-        ],
         "properties": {
           "voiceID": {
             "type": "string",
-            "description": "Voice ID to use for generation (get IDs from the Get TTS Voices endpoint)",
+            "description": "Voice that reads the text (get IDs from the Get TTS Voices endpoint). Needed with `text`.",
             "example": "21m00Tcm4TlvDq8ikWAM"
           },
           "text": {
             "type": "string",
-            "description": "The text to convert to speech",
+            "description": "The text to convert to speech, up to 10,000 characters. Needed unless you send `dialogue`.",
             "example": "Hello! This is a test of the text-to-speech API."
+          },
+          "dialogue": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "voiceID",
+                "text"
+              ],
+              "properties": {
+                "voiceID": {
+                  "type": "string",
+                  "description": "Voice that reads this line."
+                },
+                "text": {
+                  "type": "string",
+                  "description": "What it says."
+                }
+              }
+            },
+            "description": "A conversation instead of `voiceID` and `text`: up to 200 lines in order, each with its own voice. It comes back as one recording.",
+            "maxItems": 200
+          },
+          "speed": {
+            "type": "number",
+            "description": "How fast the voice reads.",
+            "minimum": 0.7,
+            "maximum": 1.2,
+            "default": 1
+          },
+          "outputFormat": {
+            "type": "string",
+            "description": "File format, such as `mp3_44100_128`, or `wav`.",
+            "default": "mp3_44100_128"
+          },
+          "async": {
+            "type": "boolean",
+            "description": "`true` answers right away with an `audio` record. Poll [Get Audio](/api-reference/endpoint/get-audio) with its `id`. Texts can then be up to 50,000 characters, or 20,000 as `wav`, instead of 10,000.",
+            "default": false
           }
         }
       },
@@ -5778,7 +7708,12 @@
             "description": "Status of the speech generation",
             "example": "completed"
           }
-        }
+        },
+        "required": [
+          "uuid",
+          "url",
+          "status"
+        ]
       },
       "GenerateVideoRequest": {
         "type": "object",
@@ -6084,6 +8019,10 @@
           "created_at": {
             "type": "string",
             "format": "date-time"
+          },
+          "used_credits": {
+            "type": "number",
+            "description": "Image & video credits used. A video that fails gives them back."
           }
         }
       },
@@ -6139,6 +8078,10 @@
                     "type": "boolean"
                   }
                 }
+              },
+              "error": {
+                "type": "string",
+                "description": "Why the video failed, where the reason is known. Only when `status` is `failed`."
               }
             }
           }
@@ -6174,6 +8117,11 @@
             "default": "wav",
             "description": "File format: `wav` for editing, or `mp3` for a smaller file.",
             "example": "wav"
+          },
+          "async": {
+            "type": "boolean",
+            "description": "`true` answers right away with status `202` instead of waiting for the sound. Poll Get Sound Effect with the returned `id`.",
+            "default": false
           },
           "prompt_influence": {
             "type": "number",
@@ -6865,30 +8813,39 @@
       },
       "GetImageResponse": {
         "type": "object",
-        "description": "Image record returned directly, without an image wrapper. Additional record fields may be present.",
         "properties": {
           "id": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Image ID."
           },
           "image_url": {
             "type": "string",
-            "nullable": true,
-            "description": "Image URL when ready; empty or null while pending."
-          },
-          "model": {
-            "type": "string"
-          },
-          "prompt": {
-            "type": "string"
-          },
-          "used_credits": {
-            "type": "number"
+            "description": "Address of the image. Empty or `null` until `status` is `completed`.",
+            "nullable": true
           },
           "created_at": {
             "type": "string",
             "format": "date-time"
+          },
+          "used_credits": {
+            "type": "number",
+            "description": "Image & video credits used, which may be fractional."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "processing",
+              "completed",
+              "failed"
+            ],
+            "description": "`processing`: still being made. `completed`: the image is at `image_url`. `failed`: it couldn’t be made, and its credits are returned."
+          },
+          "error": {
+            "type": "string",
+            "description": "Why it failed. Only when `status` is `failed`."
           }
-        }
+        },
+        "description": "Image record returned directly, without an `image` wrapper."
       },
       "AgentSummary": {
         "type": "object",
@@ -8327,6 +10284,800 @@
           "code": {
             "type": "string",
             "description": "`insufficient_scope` when the API key has no agent access. Left out otherwise."
+          }
+        }
+      },
+      "ApiError": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "What went wrong, in a sentence."
+          },
+          "code": {
+            "type": "string",
+            "description": "A short name for the error, where it has one. Left out otherwise."
+          }
+        }
+      },
+      "VideoEdit": {
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "What should be different, and what stays. Up to 2,000 characters.",
+            "maxLength": 2000,
+            "example": "Make the jacket dark green. Keep everything else as it is."
+          },
+          "startSeconds": {
+            "type": "number",
+            "description": "Where the change starts, in seconds. `null` or left out: from the start.",
+            "nullable": true,
+            "minimum": 0
+          },
+          "endSeconds": {
+            "type": "number",
+            "description": "Where the change ends, in seconds. `null` or left out: at the end.",
+            "nullable": true,
+            "minimum": 0
+          }
+        }
+      },
+      "EditVideoRequest": {
+        "type": "object",
+        "required": [
+          "instructions"
+        ],
+        "properties": {
+          "videoId": {
+            "type": "integer",
+            "description": "ID of a finished video in your account. Send this or `videoUrl`.",
+            "example": 12345
+          },
+          "videoUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "Address of an MP4 or MOV file in your account, up to 100 MB: a video you generated, or a file you uploaded with [Create Upload](/api-reference/endpoint/create-upload). Other addresses are refused.",
+            "example": "https://media.easy-peasy.ai/user-uploads/clip.mp4"
+          },
+          "instructions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VideoEdit"
+            },
+            "description": "One to six changes.",
+            "minItems": 1,
+            "maxItems": 6
+          },
+          "tier": {
+            "type": "string",
+            "description": "Model that makes the edit. [Get Models](/api-reference/endpoint/get-models) lists the names with `type=video_edit`, with the clip length and the resolutions each one takes.",
+            "default": "standard",
+            "example": "standard"
+          },
+          "resolution": {
+            "type": "string",
+            "description": "Resolution of the result, one the model makes.",
+            "default": "720p",
+            "example": "720p"
+          },
+          "referenceImages": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "Addresses of up to four images of what should appear. Name them in a change as `@Image1`, `@Image2`, and so on.",
+            "maxItems": 4
+          },
+          "generateAudio": {
+            "type": "boolean",
+            "description": "`true` makes a new soundtrack, `false` keeps the one the clip has. Only for models with `\"sound\": \"kept, or new when asked\"` in Get Models. Each of the others always does the same."
+          }
+        }
+      },
+      "ExtendVideoRequest": {
+        "type": "object",
+        "required": [
+          "prompt"
+        ],
+        "properties": {
+          "videoId": {
+            "type": "integer",
+            "description": "ID of a finished video in your account. Send this or `videoUrl`.",
+            "example": 12345
+          },
+          "videoUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "Address of an MP4 or MOV file in your account, up to 100 MB: a video you generated, or a file you uploaded with [Create Upload](/api-reference/endpoint/create-upload). Other addresses are refused.",
+            "example": "https://media.easy-peasy.ai/user-uploads/clip.mp4"
+          },
+          "prompt": {
+            "type": "string",
+            "description": "What happens next, from the last moment of the clip. Up to 5,000 characters.",
+            "maxLength": 5000,
+            "example": "She puts the cup down, looks out of the window, and smiles"
+          },
+          "duration": {
+            "type": "integer",
+            "description": "Length of the new part in seconds, one the model makes. The default is its shortest.",
+            "example": 5
+          },
+          "extendModel": {
+            "type": "string",
+            "description": "Model that continues the clip. [Get Models](/api-reference/endpoint/get-models) lists the names with `type=video_extend`.",
+            "default": "seedance-2-0-fast",
+            "example": "seedance-2-0-fast"
+          },
+          "resolution": {
+            "type": "string",
+            "description": "Resolution of the result, one the model makes. The default is the model’s own.",
+            "example": "720p"
+          },
+          "lastImage": {
+            "type": "string",
+            "format": "uri",
+            "description": "Address of an image the new part should end on. Only for models with `last_frame` under `takes` in Get Models."
+          },
+          "generateAudio": {
+            "type": "boolean",
+            "description": "Sound in the new part. Some models always make it.",
+            "default": true
+          }
+        }
+      },
+      "UpscaleVideoRequest": {
+        "type": "object",
+        "properties": {
+          "videoId": {
+            "type": "integer",
+            "description": "ID of a finished video in your account. Send this or `videoUrl`.",
+            "example": 12345
+          },
+          "videoUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "Address of an MP4 or MOV file in your account, up to 100 MB: a video you generated, or a file you uploaded with [Create Upload](/api-reference/endpoint/create-upload). Other addresses are refused.",
+            "example": "https://media.easy-peasy.ai/user-uploads/clip.mp4"
+          },
+          "resolution": {
+            "type": "string",
+            "description": "Resolution of the result.",
+            "enum": [
+              "720p",
+              "1080p",
+              "2k",
+              "4k"
+            ],
+            "default": "1080p"
+          },
+          "upscaleModel": {
+            "type": "string",
+            "description": "`standard` is the lowest price. `pro` and `ultimate` restore more detail.",
+            "enum": [
+              "standard",
+              "pro",
+              "ultimate"
+            ],
+            "default": "standard"
+          }
+        }
+      },
+      "UpscaleImageRequest": {
+        "type": "object",
+        "required": [
+          "image"
+        ],
+        "properties": {
+          "image": {
+            "type": "string",
+            "format": "uri",
+            "description": "Address of an image in your account: one you generated, or a file you uploaded with [Create Upload](/api-reference/endpoint/create-upload). Other addresses are refused.",
+            "example": "https://media.easy-peasy.ai/user-uploads/photo.jpg"
+          },
+          "mode": {
+            "type": "string",
+            "description": "`Crisp` keeps the image as it is, `Creative` adds detail, `Restore old photo` repairs faces, and `Nano Banana 3` redraws the image in 4K or 8K.",
+            "enum": [
+              "Crisp",
+              "Creative",
+              "Restore old photo",
+              "Nano Banana 3"
+            ],
+            "default": "Crisp"
+          },
+          "scaleFactor": {
+            "type": "integer",
+            "description": "How many times larger each side gets. `Restore old photo` always doubles the image, and `Nano Banana 3` takes `resolution` instead.",
+            "enum": [
+              2,
+              4
+            ],
+            "default": 2
+          },
+          "resolution": {
+            "type": "string",
+            "description": "Size of the result, for `Nano Banana 3` only.",
+            "enum": [
+              "4K",
+              "8K"
+            ]
+          }
+        }
+      },
+      "ImageRecord": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Image ID. Send it to Get Image."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "processing",
+              "completed",
+              "failed"
+            ],
+            "description": "`failed` images use no credits."
+          },
+          "image_url": {
+            "type": "string",
+            "description": "Address of the image. Empty until `status` is `completed`."
+          },
+          "used_credits": {
+            "type": "number",
+            "description": "Image & video credits used."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "UpscaleImageResponse": {
+        "type": "object",
+        "properties": {
+          "image": {
+            "$ref": "#/components/schemas/ImageRecord"
+          }
+        }
+      },
+      "GenerateSongRequest": {
+        "type": "object",
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "description": "What the song is about and how it should feel. The words and the title are written from it. Needed unless `customMode` is `true`.",
+            "example": "A warm acoustic folk song about the first morning of a holiday by the lake"
+          },
+          "customMode": {
+            "type": "boolean",
+            "description": "`true` when you send the style and the words yourself.",
+            "default": false
+          },
+          "style": {
+            "type": "string",
+            "description": "Genre, mood, tempo, instruments, and voice, up to 1,000 characters. Needed with `customMode`. Don’t name artists: a song can be refused for one.",
+            "maxLength": 1000
+          },
+          "lyrics": {
+            "type": "string",
+            "description": "The exact words to sing, up to 5,000 characters, with the parts marked, such as `[Verse]` and `[Chorus]`. Needed with `customMode`, unless the song is instrumental.",
+            "maxLength": 5000
+          },
+          "title": {
+            "type": "string",
+            "description": "Name of the song, up to 80 characters. Only with `customMode`.",
+            "maxLength": 80
+          },
+          "instrumental": {
+            "type": "boolean",
+            "description": "Music without a voice.",
+            "default": false
+          },
+          "vocalGender": {
+            "type": "string",
+            "description": "`m` for a male voice or `f` for a female one. Leave it out to let the song decide.",
+            "enum": [
+              "m",
+              "f"
+            ]
+          },
+          "negativeTags": {
+            "type": "string",
+            "description": "Styles or instruments to keep out, up to 1,000 characters. Only with `customMode`.",
+            "maxLength": 1000
+          },
+          "model": {
+            "type": "string",
+            "description": "Music model. [Get Models](/api-reference/endpoint/get-models) lists the names with `type=music`.",
+            "example": "V6.1"
+          }
+        }
+      },
+      "AudioItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Audio ID. Send it to Get Audio."
+          },
+          "kind": {
+            "type": "string",
+            "description": "What it is. `voice_change` is a recording with another voice.",
+            "enum": [
+              "speech",
+              "song",
+              "sound_effect",
+              "voice_change"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "processing",
+              "completed",
+              "failed"
+            ]
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Address of the audio file. Left out until `status` is `completed`."
+          },
+          "error": {
+            "type": "string",
+            "description": "Why it failed. Only when `status` is `failed`."
+          },
+          "title": {
+            "type": "string",
+            "description": "Title of the song or sound, or the name of the voiceover."
+          },
+          "text": {
+            "type": "string",
+            "description": "The text that is read, or the description of the sound. Long texts are cut. Left out for finished songs."
+          },
+          "cover_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Cover picture of a song."
+          },
+          "seconds": {
+            "type": "number",
+            "description": "Length in seconds, where it is known."
+          },
+          "used_characters": {
+            "type": "integer",
+            "description": "Text-to-speech characters used. A song uses 600 for its two versions, which count 300 each."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lyrics": {
+            "type": "string",
+            "description": "Words of a song. Only in Get Audio."
+          }
+        }
+      },
+      "StartedAudioResponse": {
+        "type": "object",
+        "required": [
+          "audio"
+        ],
+        "properties": {
+          "audio": {
+            "$ref": "#/components/schemas/AudioItem"
+          }
+        }
+      },
+      "AudioItemResponse": {
+        "type": "object",
+        "properties": {
+          "audio": {
+            "$ref": "#/components/schemas/AudioItem"
+          },
+          "versions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AudioItem"
+            },
+            "description": "The two versions of a song. There is one until the song is finished. Left out for other audio."
+          }
+        }
+      },
+      "Allowance": {
+        "type": "object",
+        "required": [
+          "used"
+        ],
+        "properties": {
+          "used": {
+            "type": "number",
+            "description": "Used since the allowance last reset."
+          },
+          "included": {
+            "type": "number",
+            "description": "What the plan includes. Left out when it is unlimited."
+          },
+          "extra": {
+            "type": "number",
+            "description": "What you bought or were given on top. Left out when there is none."
+          },
+          "left": {
+            "type": "number",
+            "description": "What you can still use. Left out when it is unlimited."
+          },
+          "unlimited": {
+            "type": "boolean",
+            "description": "`true` when there is no limit. Left out otherwise."
+          }
+        }
+      },
+      "UsageResponse": {
+        "type": "object",
+        "properties": {
+          "plan": {
+            "type": "string",
+            "description": "Name of your plan."
+          },
+          "resets_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the allowances start again."
+          },
+          "image_credits": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Allowance"
+              }
+            ],
+            "description": "Image & video credits."
+          },
+          "words": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Allowance"
+              }
+            ],
+            "description": "Words written by the tools and Marky."
+          },
+          "speech_characters": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Allowance"
+              }
+            ],
+            "description": "Text-to-speech characters. Songs and sound effects use them too."
+          },
+          "transcriptions": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Allowance"
+              }
+            ],
+            "description": "Transcriptions."
+          },
+          "agents": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Allowance"
+              }
+            ],
+            "description": "AI agents."
+          }
+        }
+      },
+      "ModelsResponse": {
+        "type": "object",
+        "properties": {
+          "types": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "description": "Kind of model. Send it as `type`.",
+                  "enum": [
+                    "image",
+                    "image_edit",
+                    "image_upscale",
+                    "video",
+                    "video_edit",
+                    "video_extend",
+                    "video_upscale",
+                    "talking_video",
+                    "music"
+                  ]
+                },
+                "endpoint": {
+                  "type": "string",
+                  "description": "Route that runs these models."
+                },
+                "field": {
+                  "type": "string",
+                  "description": "Field of that route which takes the model’s `name`."
+                },
+                "suggested_model": {
+                  "type": "string",
+                  "description": "A good first choice."
+                },
+                "note": {
+                  "type": "string",
+                  "description": "What to know about plans and prices."
+                },
+                "models": {
+                  "type": "integer",
+                  "description": "How many models there are."
+                }
+              }
+            },
+            "description": "The kinds of models. Only when you send no `type`."
+          },
+          "type": {
+            "type": "string",
+            "description": "The `type` you sent.",
+            "enum": [
+              "image",
+              "image_edit",
+              "image_upscale",
+              "video",
+              "video_edit",
+              "video_extend",
+              "video_upscale",
+              "talking_video",
+              "music"
+            ]
+          },
+          "endpoint": {
+            "type": "string",
+            "description": "Route that runs these models."
+          },
+          "field": {
+            "type": "string",
+            "description": "Field of that route which takes the model’s `name`."
+          },
+          "suggested_model": {
+            "type": "string",
+            "description": "A good first choice."
+          },
+          "note": {
+            "type": "string",
+            "description": "What to know about plans and prices."
+          },
+          "models": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "description": "The models of the `type` you sent, each with its `name`, `description`, limits, and credits."
+          },
+          "model": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "The `model` you sent, with all its limits and credits."
+          },
+          "price": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "The `credits` one run uses, and what they were counted for. Only when you send `model` and enough about the run."
+          }
+        }
+      },
+      "MediaListResponse": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "The `type` you sent.",
+            "enum": [
+              "image",
+              "video",
+              "audio",
+              "upload",
+              "transcription"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "description": "What was found, newest first. The fields depend on `type`: see the examples."
+          },
+          "next_offset": {
+            "type": "integer",
+            "description": "Send it as `offset` for the next page. `null` on the last page.",
+            "nullable": true
+          }
+        }
+      },
+      "UploadedFile": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Address of the file. Use it where another endpoint takes an image, a video, or audio."
+          },
+          "type": {
+            "type": "string",
+            "description": "Kind of file.",
+            "enum": [
+              "image",
+              "video",
+              "audio"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the file, where it is known."
+          }
+        }
+      },
+      "CreateUploadRequest": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Direct public link to a file. It is copied to your account at once. Leave it out for a file on a device."
+          },
+          "file_name": {
+            "type": "string",
+            "description": "Name to find the file by later. Only with `url`."
+          },
+          "content_type": {
+            "type": "string",
+            "description": "Type of a file on a device, such as `image/png` or `video/mp4`. Send it with `size_bytes` to get an `upload_url`."
+          },
+          "size_bytes": {
+            "type": "integer",
+            "description": "Exact size of that file in bytes.",
+            "minimum": 1
+          }
+        }
+      },
+      "UploadResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Upload ID. Send it to Get Upload.",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "description": "`ready` when at least one file is there, `waiting` until then.",
+            "enum": [
+              "ready",
+              "waiting"
+            ]
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UploadedFile"
+            },
+            "description": "The files that have arrived."
+          }
+        }
+      },
+      "CreateUploadResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Upload ID. Send it to Get Upload.",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "description": "`ready` when at least one file is there, `waiting` until then.",
+            "enum": [
+              "ready",
+              "waiting"
+            ]
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UploadedFile"
+            },
+            "description": "The files that have arrived."
+          },
+          "upload_page": {
+            "type": "string",
+            "format": "uri",
+            "description": "Private page where a person can add up to 10 files. Only when you sent no `url`."
+          },
+          "upload_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Address one file can be sent to. Only when you sent `content_type` and `size_bytes`."
+          },
+          "method": {
+            "type": "string",
+            "description": "HTTP method for `upload_url`.",
+            "enum": [
+              "PUT"
+            ]
+          },
+          "headers": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Headers to send with the file."
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the page and the address stop working, 30 minutes after they were made."
+          }
+        }
+      },
+      "SendFeedbackRequest": {
+        "type": "object",
+        "required": [
+          "kind",
+          "title"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "problem",
+              "missing",
+              "idea",
+              "opinion"
+            ],
+            "description": "- `problem`: something failed, came out wrong, or was confusing\n- `missing`: something you need and can’t do yet\n- `idea`: a way to make it better\n- `opinion`: what you think of it, good or bad"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 300,
+            "description": "What it’s about, in one line."
+          },
+          "details": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "What you tried, what happened, and what should have happened."
+          },
+          "tool": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "The endpoint or tool it’s about, such as `generate-video`."
+          },
+          "app": {
+            "type": "string",
+            "maxLength": 60,
+            "default": "API",
+            "description": "The name of your app, for our team."
+          }
+        }
+      },
+      "SendFeedbackResponse": {
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "received",
+              "already_received"
+            ],
+            "description": "`already_received` means this account sent the same report in the last 24 hours. It counts once."
           }
         }
       }

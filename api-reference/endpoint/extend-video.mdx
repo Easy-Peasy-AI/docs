@@ -1,0 +1,44 @@
+---
+title: 'Extend Video'
+openapi: 'POST /api/extend-video'
+---
+
+## Continue a clip
+
+Send a video that's already in your account: its `videoId`, or the `videoUrl` of a file you [uploaded](/api-reference/endpoint/create-upload). Say in `prompt` what happens next.
+
+```bash
+curl --fail-with-body -X POST https://easy-peasy.ai/api/extend-video \
+  -H "x-api-key: YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "videoId": 12345,
+    "prompt": "She puts the cup down, looks out of the window, and smiles",
+    "duration": 5,
+    "resolution": "720p"
+  }'
+```
+
+Save the returned `id` and poll [Get Video](/api-reference/endpoint/get-video) every 15–30 seconds until `status` is `completed` or `failed`.
+
+To make a longer video, extend the result again. Check first how long a clip the model takes: `source_seconds` in Get Models.
+
+## Choose a model
+
+`extendModel` picks the model. Ask [Get Models](/api-reference/endpoint/get-models) for the names, the lengths each one adds, and whether it can end on a picture (`last_frame` under `takes`):
+
+```bash
+curl 'https://easy-peasy.ai/api/get-models?type=video_extend'
+```
+
+The file must be an MP4 or MOV of up to 100 MB, and at least 2 seconds long.
+
+## Handle errors
+
+| Response | What to do |
+| --- | --- |
+| `400` | Change what the message names: the prompt, the length, the model, or the resolution. |
+| `401` | Check your API key and account access. |
+| `403` | Check your plan and remaining credits with [Get Usage](/api-reference/endpoint/get-usage). |
+| `404` | Check the `videoId`. The video has to be in the same account as the API key. |
+| `500` or a network timeout | Look in [List Media](/api-reference/endpoint/list-media) before you send the request again. The job may have started. |

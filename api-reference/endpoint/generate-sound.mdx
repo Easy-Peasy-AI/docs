@@ -26,6 +26,8 @@ curl --fail-with-body --max-time 120 -X POST https://easy-peasy.ai/api/generate-
 
 Most sounds come back in the same request, with status `200`. One that isn't ready after 90 seconds, usually close to 30 seconds long, is answered with status `202`: `status` is `processing`, `url` is `null`, and the sound keeps being made. Save the `id` and call [Get Sound Effect](/api-reference/endpoint/get-sound) every 5 seconds until `status` is `completed` or `failed`.
 
+If your HTTP client can't wait that long, send `"async": true`. Every sound is then answered with status `202` at once.
+
 The following Node.js 20+ example handles both answers. `generateSound({ prompt, duration, output_format }, apiKey)` returns the finished sound. It stops checking after seven minutes, by which time every sound has finished or failed.
 
 ```javascript

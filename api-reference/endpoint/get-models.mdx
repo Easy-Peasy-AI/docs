@@ -1,0 +1,44 @@
+---
+title: 'Get Models'
+openapi: 'GET /api/get-models'
+---
+
+## Find a model
+
+Without parameters, you get the kinds of models. Each kind names the `endpoint` that runs it and the `field` that takes the model's name.
+
+```bash
+curl 'https://easy-peasy.ai/api/get-models'
+```
+
+Send a `type` to list its models:
+
+```bash
+curl 'https://easy-peasy.ai/api/get-models?type=video'
+```
+
+| `type` | Runs with | Field |
+| --- | --- | --- |
+| `image` | [Generate Image](/api-reference/endpoint/generate-image) | `model` |
+| `image_edit` | [Generate Image](/api-reference/endpoint/generate-image) | `editModel` |
+| `image_upscale` | [Upscale Image](/api-reference/endpoint/upscale-image) | `mode` |
+| `video` | [Generate Video](/api-reference/endpoint/generate-video) | `model` |
+| `video_edit` | [Edit Video](/api-reference/endpoint/edit-video) | `tier` |
+| `video_extend` | [Extend Video](/api-reference/endpoint/extend-video) | `extendModel` |
+| `video_upscale` | [Upscale Video](/api-reference/endpoint/upscale-video) | `upscaleModel` |
+| `talking_video` | [Generate Talking Video](/api-reference/endpoint/generate-talking-video) | `avatarModel` |
+| `music` | [Generate Song](/api-reference/endpoint/generate-song) | `model` |
+
+## Count the credits of a run
+
+Send the `model` and what you plan to make. `price.credits` is what the run uses:
+
+```bash
+curl 'https://easy-peasy.ai/api/get-models?type=video&model=Seedance%202.6&resolution=1080p&seconds=10'
+```
+
+Launch prices are in the numbers while they last, so ask again before a big job instead of saving them.
+
+## Video models with more than one name
+
+Some video models go by another name when you send a picture. `name_with` says which one to use: for example, `name_with.first_frame` is the `model` for [Generate Video](/api-reference/endpoint/generate-video) when you send an `image`. See [Video models](/api-reference/video-models) for all names in one table.

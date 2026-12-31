@@ -3,7 +3,7 @@ title: 'Get Sound Effect'
 openapi: 'GET /api/generate-sound'
 ---
 
-Call this when [Generate Sound Effect](/api-reference/endpoint/generate-sound) answers with status `202`. Pass the `id` it returned and use the same account's API key.
+Call this when [Generate Sound Effect](/api-reference/endpoint/generate-sound) answers with status `202`: the sound takes longer, or you sent `async`. Pass the `id` it returned and use the same account's API key.
 
 ```bash
 curl --fail-with-body 'https://easy-peasy.ai/api/generate-sound?id=48214' \
