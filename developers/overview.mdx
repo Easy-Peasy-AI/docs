@@ -3,14 +3,14 @@ title: "Developer overview"
 description: "Build on Easy-Peasy.AI with the REST API, the MCP server, the Agents API, and the OpenAI-compatible chat endpoint."
 ---
 
-Everything you can create in the Easy-Peasy.AI dashboard is also available to your own code and AI agents. They all use your account's API key and draw from the same plan allowance as the dashboard.
+Most of what you can create in the Easy-Peasy.AI dashboard is also available to your own code and AI agents. They all use your account's API key and draw from the same plan allowance as the dashboard.
 
 <Columns cols={2}>
   <Card title="REST API" icon="square-terminal" href="/api-reference/introduction">
-    Generate text, images, videos, speech, and transcriptions from your backend.
+    Generate text, images, videos, voices, music, and transcriptions from your backend.
   </Card>
   <Card title="MCP server" icon="plug" href="/mcp/introduction">
-    Connect Claude, Cursor, Windsurf, and other MCP clients without writing API code.
+    Let ChatGPT, Claude, Cursor, and other AI apps work in your account, without writing API code.
   </Card>
   <Card title="Chat Completions" icon="messages" href="/api-reference/endpoint/chat-completions">
     Point the OpenAI SDK at Easy-Peasy.AI and use the same chat models as Marky.
@@ -31,10 +31,13 @@ To read your agents with a key, tick **Can read your AI agents** when you create
 | Area | What you can do | Start here |
 | --- | --- | --- |
 | Text | Run the dashboard's writing tools, from blog posts to SOAP notes | [Generate text](/api-reference/endpoint/generate) |
-| Images | Generate and edit images with Nano Banana, GPT Image, FLUX, Seedream, and more | [Generate image](/api-reference/endpoint/generate-image) |
-| Video | Text-to-video, image-to-video, and reference-to-video with the dashboard's video models | [Video models](/api-reference/video-models) |
-| Talking videos | Animate a face with your script or audio | [Generate talking video](/api-reference/endpoint/generate-talking-video) |
-| Audio | Text to speech, sound effects, and transcription | [Text to speech](/api-reference/endpoint/generate-tts) |
+| Images | Generate, edit, and upscale images with Nano Banana, GPT Image, FLUX, Seedream, and more | [Generate image](/api-reference/endpoint/generate-image) |
+| Video | Generate videos from text, images, or reference media, and edit, extend, or upscale a clip | [Video models](/api-reference/video-models) |
+| Talking videos | Make the person in a photo or clip say your script | [Generate talking video](/api-reference/endpoint/generate-talking-video) |
+| Audio | Text to speech in one or several voices, sound effects, and transcription | [Text to speech](/api-reference/endpoint/generate-tts) |
+| Music | Songs with vocals, and instrumental music | [Generate song](/api-reference/endpoint/generate-song) |
+| Files | Upload files, and find what your account has made | [Create upload](/api-reference/endpoint/create-upload) |
+| Models and usage | Compare models, count the credits of a run, and see what's left on your plan | [Get models](/api-reference/endpoint/get-models) |
 | Chat | OpenAI-compatible chat completions with streaming | [Chat Completions](/api-reference/endpoint/chat-completions) |
 | Agents | Read your AI agents' setup, knowledge, analytics, conversations, and leads | [Agents API](/api-reference/agents) |
 

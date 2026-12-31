@@ -25,7 +25,7 @@ npx mint broken-links
 npx mint dev --no-open
 ```
 
-The validation script checks schema references, request/response examples, video settings, MDX compilation, local navigation links, and polling success/error/timeout cases without spending account credits. It uses the app checkout's existing dependencies.
+The validation script checks schema references, request/response examples, video settings, MDX compilation, local navigation links, the MCP tools page against the server's own list (`scripts/check-mcp-tools.cjs`), and polling success/error/timeout cases without spending account credits. It uses the app checkout's existing dependencies.
 
 ## Publish
 

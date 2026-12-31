@@ -8,7 +8,7 @@ openapi: 'POST /api/generate-video'
 The API supports MiniMax H3 Max, MiniMax H3, Seedance 2.5, Gemini Omni Flash 1.1, FLUX 3, WAN 3.0, Grok Imagine 1.5, and other video families. Use the [video model reference](/api-reference/video-models) to choose an exact variant and its supported inputs, durations, and resolutions.
 
 <Note>
-The REST API requires `model`. The [MCP `generate_video` tool](/mcp/tools) defaults to `MiniMax H3 Max` when you omit it. REST fields use camelCase, such as `aspectRatio` and `referenceVideos`; MCP uses `aspect_ratio` and `reference_videos`.
+The REST API requires `model`. The [MCP `generate_video` tool](/mcp/tools) defaults to `MiniMax H3 Max` when you omit it. REST fields use camelCase, such as `aspectRatio` and `referenceImages`; MCP uses `aspect_ratio` and `reference_images`.
 </Note>
 
 ## Create a video
@@ -134,6 +134,6 @@ async function waitForVideo(videoId, apiKey) {
 | `404` from Get Video | Verify the ID and account. Missing or deleted jobs, including some failed generations, return 404. |
 | `500` or a network timeout | Save any ID already received. Check the existing job before deciding whether to submit again. |
 
-Get Video doesn't say why a video failed. A content check may have refused the prompt or a reference file, so change them or try another model before you send a new request.
+When the reason is known, Get Video gives it in `video.error`. If a content check refused the prompt or a reference file, change them or try another model before you send a new request.
 
 A polling timeout is not a failure. The video may still be made, and submitting a new generation can create another billable job.

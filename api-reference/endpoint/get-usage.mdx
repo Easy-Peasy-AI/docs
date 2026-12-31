@@ -1,0 +1,19 @@
+---
+title: 'Get Usage'
+openapi: 'GET /api/get-usage'
+---
+
+Call it before a big job, or to show the numbers in your own app.
+
+```bash
+curl --fail-with-body 'https://easy-peasy.ai/api/get-usage' \
+  -H 'x-api-key: YOUR_API_KEY'
+```
+
+Each allowance has the same fields:
+
+- `used` is what you've used since the allowance last reset, and `left` is what you can still use.
+- `extra` is what you bought or were given on top of the plan. It's only there when you have some.
+- With `"unlimited": true`, there's no limit, so `included` and `left` are left out.
+
+`resets_at` is when the allowances start again. See [Plans and credits](/account/plans-and-credits) for what counts toward each of them.

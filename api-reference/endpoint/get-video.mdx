@@ -3,13 +3,13 @@ title: 'Get Video'
 openapi: 'GET /api/get-video'
 ---
 
-Pass the `id` returned by Generate Video or Generate Talking Video as the `video_id` query parameter. Use the same account's API key.
+Pass the `id` returned by [Generate Video](/api-reference/endpoint/generate-video), [Generate Talking Video](/api-reference/endpoint/generate-talking-video), [Edit Video](/api-reference/endpoint/edit-video), [Extend Video](/api-reference/endpoint/extend-video), or [Upscale Video](/api-reference/endpoint/upscale-video) as the `video_id` query parameter. Use the same account's API key.
 
 | `video.status` | What it means |
 | --- | --- |
 | `processing` | The video is still being made. Check again in 15–30 seconds. |
 | `completed` | The file is at `video.url`. |
-| `failed` | The video couldn't be made. `video.url` is empty, and the credits are returned. Stop polling. |
+| `failed` | The video couldn't be made. `video.url` is empty, and the credits are returned. `video.error` says why, where the reason is known. Stop polling. |
 
 HTTP 404 means the job is missing, deleted, or unavailable to this account. Some failed jobs are deleted and return 404 instead of `failed`; their credits are returned too.
 

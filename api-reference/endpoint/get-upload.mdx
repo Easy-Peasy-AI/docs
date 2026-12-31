@@ -1,0 +1,15 @@
+---
+title: 'Get Upload'
+openapi: 'GET /api/uploads/{upload_id}'
+---
+
+Pass the `id` from [Create Upload](/api-reference/endpoint/create-upload) in the address.
+
+```bash
+curl --fail-with-body 'https://easy-peasy.ai/api/uploads/51c7d9e3-7c1a-4b1e-9d2b-6f8a3b0c4d12' \
+  -H 'x-api-key: YOUR_API_KEY'
+```
+
+`status` is `waiting` until the first file is there, and then `ready`. A person can add more files to an upload page within its 30 minutes, so ask again if you expect more than one.
+
+Use a file's `url` where another endpoint takes an image, a video, or audio.

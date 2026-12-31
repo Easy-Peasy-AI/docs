@@ -1,0 +1,61 @@
+---
+title: 'Edit Video'
+openapi: 'POST /api/edit-video'
+---
+
+## Edit a clip
+
+Send a video that's already in your account: its `videoId`, or the `videoUrl` of a file you [uploaded](/api-reference/endpoint/create-upload).
+
+```bash
+curl --fail-with-body -X POST https://easy-peasy.ai/api/edit-video \
+  -H "x-api-key: YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "videoId": 12345,
+    "instructions": [
+      { "text": "Make it snow outside the window. Keep the people and the room as they are." }
+    ],
+    "resolution": "720p"
+  }'
+```
+
+Save the returned `id` and poll [Get Video](/api-reference/endpoint/get-video) every 15–30 seconds until `status` is `completed` or `failed`. Most edits take one to five minutes.
+
+## Change one moment, or use a picture
+
+- Give a change `startSeconds` and `endSeconds` to keep it to a part of the clip. You can send up to six changes.
+- Send up to four `referenceImages` to show what should appear, and name them in the text as `@Image1`, `@Image2`, and so on.
+
+```bash
+curl --fail-with-body -X POST https://easy-peasy.ai/api/edit-video \
+  -H "x-api-key: YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "videoUrl": "https://media.easy-peasy.ai/user-uploads/clip.mp4",
+    "instructions": [
+      { "text": "Replace the mug in her hand with @Image1", "startSeconds": 2, "endSeconds": 6 }
+    ],
+    "referenceImages": ["https://media.easy-peasy.ai/user-uploads/mug.png"]
+  }'
+```
+
+## Choose a model
+
+`tier` picks the model. Ask [Get Models](/api-reference/endpoint/get-models) for the names, and for how long a clip each model takes, which resolutions it makes, and what happens to the sound:
+
+```bash
+curl 'https://easy-peasy.ai/api/get-models?type=video_edit'
+```
+
+Most models take a clip of 4 to 30 seconds. The file must be an MP4 or MOV of up to 100 MB.
+
+## Handle errors
+
+| Response | What to do |
+| --- | --- |
+| `400` | Change what the message names: the clip's length, the model, the resolution, or the text. A content check can also refuse a clip. |
+| `401` | Check your API key and account access. |
+| `403` | Check your plan and remaining credits with [Get Usage](/api-reference/endpoint/get-usage). |
+| `404` | Check the `videoId`. The video has to be in the same account as the API key. |
+| `500` or a network timeout | Look in [List Media](/api-reference/endpoint/list-media) before you send the request again. The edit may have started. |

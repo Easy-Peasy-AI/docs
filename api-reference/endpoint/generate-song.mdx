@@ -1,0 +1,53 @@
+---
+title: 'Generate Song'
+openapi: 'POST /api/generate-song'
+---
+
+## Describe a song
+
+Say in `prompt` what the song is about and how it should feel. The words and the title are written for you.
+
+```bash
+curl --fail-with-body -X POST https://easy-peasy.ai/api/generate-song \
+  -H "x-api-key: YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "prompt": "A warm acoustic folk song about the first morning of a holiday by the lake"
+  }'
+```
+
+## Use your own words
+
+Set `customMode` to `true`, describe the sound in `style`, and send the words in `lyrics`. Mark the parts, such as `[Verse]` and `[Chorus]`.
+
+```bash
+curl --fail-with-body -X POST https://easy-peasy.ai/api/generate-song \
+  -H "x-api-key: YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "customMode": true,
+    "title": "Summer at the Lake",
+    "style": "warm acoustic folk, fingerpicked guitar, soft female voice, 92 bpm",
+    "lyrics": "[Verse]\nMorning on the water, silver and slow\n\n[Chorus]\nSummer at the lake",
+    "vocalGender": "f"
+  }'
+```
+
+- For music without a voice, send `"instrumental": true` instead of `lyrics`.
+- Don't name an artist in `style` or `prompt`. The song can be refused for it. Describe the sound instead.
+- `title` and `negativeTags` only count together with `customMode`.
+
+## Wait for the song
+
+The answer has an `audio` record with an `id`, and the song keeps being made for two to four minutes. Poll [Get Audio](/api-reference/endpoint/get-audio) every 15 seconds until `audio.status` is `completed` or `failed`. Both versions are then under `versions`.
+
+A song uses 600 [text-to-speech characters](/audio/limits). One that fails uses none.
+
+## Handle errors
+
+| Response | What to do |
+| --- | --- |
+| `400` | Fill in the field the message names. The same status means you're out of characters: read the message, or ask [Get Usage](/api-reference/endpoint/get-usage). |
+| `401` | Check your API key. |
+| `403` | The plan doesn't include music, or the account is blocked. |
+| `500` or a network timeout | Look in [List Media](/api-reference/endpoint/list-media) with `type=audio` before you send the request again. The song may be on its way. |

@@ -1,0 +1,56 @@
+---
+title: 'Create Upload'
+openapi: 'POST /api/uploads'
+---
+
+[Edit Video](/api-reference/endpoint/edit-video), [Extend Video](/api-reference/endpoint/extend-video), [Upscale Video](/api-reference/endpoint/upscale-video), and [Upscale Image](/api-reference/endpoint/upscale-image) only take files that are in your account.
+
+## Copy a file from a link
+
+Send a direct public link to the file, not to a web page that shows it. The file is copied while you wait.
+
+```bash
+curl --fail-with-body -X POST https://easy-peasy.ai/api/uploads \
+  -H "x-api-key: YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "url": "https://example.com/product.png",
+    "file_name": "product.png"
+  }'
+```
+
+`files[0].url` is the file's address in your account.
+
+## Send a file yourself
+
+1. Send the file's type and its exact size in bytes.
+
+   ```bash
+   curl --fail-with-body -X POST https://easy-peasy.ai/api/uploads \
+     -H "x-api-key: YOUR_API_KEY" \
+     -H "Content-Type: application/json" \
+     -d '{ "content_type": "video/mp4", "size_bytes": 8412093 }'
+   ```
+
+2. Send the file to `upload_url` with the returned `headers`, within 30 minutes. This request takes no API key.
+
+   ```bash
+   curl --fail-with-body -X PUT 'UPLOAD_URL' \
+     -H 'Content-Type: video/mp4' \
+     --data-binary @clip.mp4
+   ```
+
+3. Call [Get Upload](/api-reference/endpoint/get-upload) with the `id` to get the file's address.
+
+## Ask a person for files
+
+Send an empty object, and give the person the link in `upload_page`. They can add up to 10 files within 30 minutes, without signing in. The page can only add files: it shows nothing else from your account.
+
+```bash
+curl --fail-with-body -X POST https://easy-peasy.ai/api/uploads \
+  -H "x-api-key: YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+Then poll [Get Upload](/api-reference/endpoint/get-upload) every few seconds until `status` is `ready`.

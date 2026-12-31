@@ -1,0 +1,43 @@
+---
+title: 'Upscale Image'
+openapi: 'POST /api/magic-upscaler'
+---
+
+## Upscale an image
+
+Send the address of an image that's already in your account: the `image_url` of one you generated, or a file you [uploaded](/api-reference/endpoint/create-upload).
+
+```bash
+curl --fail-with-body --max-time 120 -X POST https://easy-peasy.ai/api/magic-upscaler \
+  -H "x-api-key: YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "image": "https://media.easy-peasy.ai/user-uploads/photo.jpg",
+    "mode": "Crisp",
+    "scaleFactor": 2
+  }'
+```
+
+| `mode` | What it does | Size |
+| --- | --- | --- |
+| `Crisp` | Keeps the image as it is, and makes it sharper | `scaleFactor` `2` or `4` |
+| `Creative` | Adds detail that wasn't there | `scaleFactor` `2` or `4`, up to 4,096 pixels on the longer side |
+| `Restore old photo` | Repairs the faces in an old or blurry photo | Always at least twice as large |
+| `Nano Banana 3` | Redraws the image | `resolution` `4K` or `8K` |
+
+The image can be a JPG, PNG, or WebP of up to 50 MB. The result can't be larger than 70 megapixels.
+
+## Wait for the result
+
+The first three modes answer with the finished image and status `200`. Give your HTTP client a timeout of at least 100 seconds.
+
+`Nano Banana 3` answers with status `202`, and the image keeps being made. Save `image.id` and poll [Get Image](/api-reference/endpoint/get-image) until `status` is `completed` or `failed`.
+
+## Handle errors
+
+| Response | What to do |
+| --- | --- |
+| `400` | Change what the message names: the size, or an image that can't be read or gets too large. |
+| `401` | Check your API key. The same status means you're out of credits: read the message, or ask [Get Usage](/api-reference/endpoint/get-usage). |
+| `403` | Upgrade to a paid plan. If the account is blocked, contact support. |
+| `500` or a network timeout | Look in [List Media](/api-reference/endpoint/list-media) before you send the request again. The image may be there. |

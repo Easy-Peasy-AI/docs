@@ -63,7 +63,25 @@ curl -X POST https://easy-peasy.ai/api/generate-image \
 
 The response is an array of image records. Modern model integrations wait for results when you authenticate with an API key; the web-only `waitForResult` flag does not turn that off. Some legacy integrations, including Midjourney, return pending records with empty `image_url` values.
 
-Check each record's `image_url`. If it is empty, save its `id` and poll [Get Image](/api-reference/endpoint/get-image) every 15–30 seconds with the same account's key. Stop after a bounded timeout and retain the ID. A polling timeout does not cancel generation or justify automatically creating another paid job.
+Check each record's `image_url`. If it is empty, save its `id` and poll [Get Image](/api-reference/endpoint/get-image) with the same account's key until `status` is `completed` or `failed`. Stop after a bounded timeout and retain the ID. A polling timeout does not cancel generation or justify automatically creating another paid job.
+
+### Get an answer right away
+
+Some models take more than a minute, which is longer than many HTTP clients wait. Send `"async": true` to get the IDs at once, and poll [Get Image](/api-reference/endpoint/get-image) with each of them:
+
+```bash
+curl --fail-with-body -X POST https://easy-peasy.ai/api/generate-image \
+  -H "x-api-key: YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "prompt": "A blue mug on a marble counter in morning light",
+    "model": "Nano Banana 3",
+    "resolution": "4K",
+    "async": true
+  }'
+```
+
+A few fast models still answer with finished images, so check `image_url` first.
 
 `outputs` defaults to one, but actual output count depends on the model. Midjourney returns four records per job. Credit amounts can be fractional.
 

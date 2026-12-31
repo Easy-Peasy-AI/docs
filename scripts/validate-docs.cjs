@@ -182,6 +182,7 @@ async function main() {
     for (const status of [401, 404, 500]) await runPoll(kind, [{ status, body: { error: 'Unavailable' } }], null, new RegExp(`HTTP ${status}`));
     await runPoll(kind, [{ networkError: true }], null, /Network error/);
   }
+  console.log(`${require('./check-mcp-tools.cjs')(appRoot)} MCP tools match the server.`);
   execFileSync(process.execPath, [path.join(root, 'scripts/sync-models.cjs'), appRoot, '--check'], { stdio: 'inherit' });
   console.log(`Validated ${pages.length} MDX pages, ${examples} schema/cURL examples, video settings, local links, and ${pollingCases} polling cases.`);
 }

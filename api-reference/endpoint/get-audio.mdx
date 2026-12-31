@@ -1,0 +1,23 @@
+---
+title: 'Get Audio'
+openapi: 'GET /api/get-audio'
+---
+
+Pass the ID as the `audio_id` query parameter. It comes from [Generate Song](/api-reference/endpoint/generate-song), from [Generate Text-to-Speech](/api-reference/endpoint/generate-tts) with `async`, from [Generate Sound Effect](/api-reference/endpoint/generate-sound), or from [List Media](/api-reference/endpoint/list-media). Use the same account's API key.
+
+```bash
+curl --fail-with-body 'https://easy-peasy.ai/api/get-audio?audio_id=5519' \
+  -H 'x-api-key: YOUR_API_KEY'
+```
+
+| `audio.status` | What it means |
+| --- | --- |
+| `processing` | It's still being made. Check again in 5 seconds, or in 15 for a song. |
+| `completed` | The file is at `audio.url`. |
+| `failed` | It couldn't be made. `audio.error` says why, and no characters are used. Stop polling. |
+
+## Songs
+
+A song comes in two versions with an ID each. Either ID gives you both, under `versions`. `audio` is the one you asked for, with its `lyrics`.
+
+Until the song is finished, `versions` has one entry.

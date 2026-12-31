@@ -1,0 +1,17 @@
+---
+title: 'List Media'
+openapi: 'GET /api/list-media'
+---
+
+Send a `type`, and add `search` to look for words in the prompt, title, text, or file name.
+
+```bash
+curl --fail-with-body 'https://easy-peasy.ai/api/list-media?type=video&search=mug&limit=10' \
+  -H 'x-api-key: YOUR_API_KEY'
+```
+
+Each item has what other endpoints need: an `id` for [Get Image](/api-reference/endpoint/get-image), [Get Video](/api-reference/endpoint/get-video), or [Get Audio](/api-reference/endpoint/get-audio), a `uuid` for [Get Transcription](/api-reference/endpoint/get-transcription), and a `url` you can send as an image, a video, or audio.
+
+- An item that's still being made has `"status": "processing"` and no `url`. One that failed has `"status": "failed"`.
+- `next_offset` is the `offset` of the next page, or `null` on the last one.
+- After a request timed out, look here before you send it again. The job may have started.
