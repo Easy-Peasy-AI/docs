@@ -13,7 +13,7 @@ Start a new chat, click **More** under the message box, and pick a mode. Then as
 | --- | --- | --- |
 | **Search** | Searches the web and answers with sources. | Current facts, prices, news, comparisons. |
 | **Academic** | Searches research papers only. | Literature reviews, citations, scientific questions. |
-| **Deep Research** | Runs many searches in a row, reads the pages, follows leads, and writes a structured report. | Market research, competitor analysis, "everything about X" questions. Takes several minutes. |
+| **Deep Research** | Runs many searches, reads the pages, follows leads, writes a structured report, and compares its figures with the sources. | Market research, competitor analysis, "everything about X" questions. A report takes 10 to 20 minutes. |
 
 All three need a model with **Internet Access**. If the current model doesn't have it, you'll see a message that the model doesn't support the mode; pick another model. See [Models and words](/marky/models).
 
@@ -21,10 +21,19 @@ All three need a model with **Internet Access**. If the current model doesn't ha
   <img src="/images/marky/computer-panel-search.webp" alt="Marky's answer on the left with a source after each point, and the Marky's Computer panel on the right listing the 15 search results it used" />
 </Frame>
 
+## Deep Research reports
+
+Deep Research is for big questions: a comparison, a market overview, or a decision that depends on several answers. If a few sources settle your question, Marky gives a short answer in the chat instead of writing a report.
+
+For a large question, helpers research its parts at the same time. Marky writes the report from their notes, compares its figures with the pages it cites, and corrects what doesn't match. You can close the tab while it works.
+
+The report arrives as a file. Open it in the chat, or download it as Markdown, PDF, or Word.
+
 ## Check the sources
 
 - Each source appears as a small link after the sentence it supports. Click it to open the page.
 - Open **Marky's Computer** to see every search Marky ran and all the results it looked at.
+- A Deep Research report numbers its sources and lists them at the end. Marky compares the report with those pages, but can miss that a page is out of date. Open the source of any figure you rely on.
 
 ## Read websites that need a browser
 
@@ -39,4 +48,13 @@ For pages that search can't read, Marky opens them in a real browser. Reddit, Li
 
 ## Credits
 
-Research uses words at the rate of the chat's model, for both the searching and the answer. **Deep Research** reads many pages, so it uses more words than a normal question.
+Research uses words at the rate of the chat's model, for both the searching and the answer. See [Models and words](/marky/models).
+
+A Deep Research report uses many more words than a normal question:
+
+- **What it takes:** about 7,000 words with GLM 5.3 Flash, and several times as many with a bigger model such as Claude Opus.
+- **How it's counted:** the helpers and the comparison with the sources always count at the rate of GLM 5.3 Flash, whatever model the chat uses. On Unlimited and Teams plans, they use words even when the chat's model doesn't.
+- **When Marky asks first:** if a report would take more than half of the words you have left, Marky asks whether you want the report or a short answer. If **Auto top-up for words** is on, Marky starts without asking.
+- **When your words don't cover it:** you get a short answer with sources, and Marky tells you why it's short. The Free plan's monthly words don't cover a report.
+
+See how many words you have left on the [Usage](/account/usage) page.
